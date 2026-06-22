@@ -1,0 +1,1430 @@
+[
+  {
+    "en": "API endpoint",
+    "cn": "API 端点",
+    "example": "Make a GET request to the /v1/completions endpoint to generate text",
+    "category": "ai-ecosystem"
+  },
+  {
+    "en": "Rate limit",
+    "cn": "速率限制",
+    "example": "We hit the rate limit after 100 requests per minute",
+    "category": "ai-ecosystem"
+  },
+  {
+    "en": "API key",
+    "cn": "API 密钥",
+    "example": "Store your API key in an environment variable, never hardcode it",
+    "category": "ai-ecosystem"
+  },
+  {
+    "en": "Webhook",
+    "cn": "Webhook 回调",
+    "example": "Configure a webhook for real-time notifications",
+    "category": "ai-ecosystem"
+  },
+  {
+    "en": "SDK (Software Development Kit)",
+    "cn": "软件开发工具包",
+    "example": "The Python SDK provides a high-level interface for the API",
+    "category": "ai-ecosystem"
+  },
+  {
+    "en": "REST API",
+    "cn": "RESTful API",
+    "example": "Most AI services expose a REST API over HTTPS",
+    "category": "ai-ecosystem"
+  },
+  {
+    "en": "Vector database",
+    "cn": "向量数据库",
+    "example": "Pinecone is a popular vector database for semantic search",
+    "category": "ai-ecosystem"
+  },
+  {
+    "en": "Cloud GPU",
+    "cn": "云 GPU 实例",
+    "example": "We provisioned cloud GPU instances on AWS for fine-tuning",
+    "category": "ai-ecosystem"
+  },
+  {
+    "en": "Edge computing",
+    "cn": "边缘计算",
+    "example": "Edge computing reduces latency by processing data locally",
+    "category": "ai-ecosystem"
+  },
+  {
+    "en": "Model registry",
+    "cn": "模型注册表",
+    "example": "MLflow tracks versioned models across staging and production",
+    "category": "ai-ecosystem"
+  },
+  {
+    "en": "Deployment",
+    "cn": "部署",
+    "example": "Automated deployment pushes new versions without downtime",
+    "category": "ai-ecosystem"
+  },
+  {
+    "en": "A/B testing",
+    "cn": "A/B 对比测试",
+    "example": "We ran an A/B test comparing the old model against the new version",
+    "category": "ai-ecosystem"
+  },
+  {
+    "en": "Rollback",
+    "cn": "回滚",
+    "example": "The alert triggered an automatic rollback to the previous version",
+    "category": "ai-ecosystem"
+  },
+  {
+    "en": "Canary release",
+    "cn": "金丝雀发布",
+    "example": "The canary release routed 5% of traffic to the new model",
+    "category": "ai-ecosystem"
+  },
+  {
+    "en": "CI/CD pipeline",
+    "cn": "CI/CD 流水线",
+    "example": "The CI/CD pipeline runs tests and deploys automatically",
+    "category": "ai-ecosystem"
+  },
+  {
+    "en": "Human-in-the-loop (HITL)",
+    "cn": "人机协同/人在回路（HITL）",
+    "example": "Human review catches toxic outputs before reaching users",
+    "category": "ai-ecosystem"
+  },
+  {
+    "en": "Responsible AI",
+    "cn": "负责任 AI",
+    "example": "Responsible AI principles guide transparency and fairness",
+    "category": "ai-ecosystem"
+  },
+  {
+    "en": "Bias",
+    "cn": "偏见",
+    "example": "The training data contained bias causing stereotypical responses",
+    "category": "ai-ecosystem"
+  },
+  {
+    "en": "Alignment",
+    "cn": "对齐",
+    "example": "RLHF improves model alignment with human preferences",
+    "category": "ai-ecosystem"
+  },
+  {
+    "en": "Guardrails",
+    "cn": "安全护栏",
+    "example": "Output guardrails prevent the chatbot from generating harmful content",
+    "category": "ai-ecosystem"
+  },
+  {
+    "en": "Latency",
+    "cn": "延迟",
+    "example": "P99 latency must stay under 500ms for the real-time API",
+    "category": "ai-ecosystem"
+  },
+  {
+    "en": "Throughput",
+    "cn": "吞吐量",
+    "example": "Throughput tripled after switching to batched GPU inference",
+    "category": "ai-ecosystem"
+  },
+  {
+    "en": "Cost optimization",
+    "cn": "成本优化",
+    "example": "Using a smaller model led to significant cost optimization",
+    "category": "ai-ecosystem"
+  },
+  {
+    "en": "Scalability",
+    "cn": "可扩展性",
+    "example": "The architecture ensures horizontal scalability as demand grows",
+    "category": "ai-ecosystem"
+  },
+  {
+    "en": "Availability",
+    "cn": "可用性",
+    "example": "The SLA guarantees 99.9% availability for the inference endpoint",
+    "category": "ai-ecosystem"
+  },
+  {
+    "en": "prompt",
+    "cn": "提示词",
+    "example": "Write a detailed prompt for the image you want",
+    "category": "chat-tools"
+  },
+  {
+    "en": "response",
+    "cn": "回复",
+    "example": "The AI response was generated in 2 seconds",
+    "category": "chat-tools"
+  },
+  {
+    "en": "message",
+    "cn": "消息",
+    "example": "Your message has been sent to the model",
+    "category": "chat-tools"
+  },
+  {
+    "en": "conversation thread",
+    "cn": "对话线程",
+    "example": "Continue the conversation thread from where you left off",
+    "category": "chat-tools"
+  },
+  {
+    "en": "chat history",
+    "cn": "聊天历史",
+    "example": "The chat history is preserved for context",
+    "category": "chat-tools"
+  },
+  {
+    "en": "multi-turn conversation",
+    "cn": "多轮对话",
+    "example": "Multi-turn conversation allows the model to remember context",
+    "category": "chat-tools"
+  },
+  {
+    "en": "input",
+    "cn": "输入",
+    "example": "Type your input in the text box below",
+    "category": "chat-tools"
+  },
+  {
+    "en": "submit",
+    "cn": "提交",
+    "example": "Click submit to send your request to the AI",
+    "category": "chat-tools"
+  },
+  {
+    "en": "send",
+    "cn": "发送",
+    "example": "Press Enter to send your message",
+    "category": "chat-tools"
+  },
+  {
+    "en": "placeholder",
+    "cn": "占位提示文本（Placeholder）",
+    "example": "The placeholder text says \"Ask me anything...\"",
+    "category": "chat-tools"
+  },
+  {
+    "en": "auto-save",
+    "cn": "自动保存",
+    "example": "Your draft is auto-saved every 30 seconds",
+    "category": "chat-tools"
+  },
+  {
+    "en": "character limit",
+    "cn": "字符限制",
+    "example": "You have exceeded the character limit for this field",
+    "category": "chat-tools"
+  },
+  {
+    "en": "textarea",
+    "cn": "文本输入区",
+    "example": "Resize the textarea to expand your input box",
+    "category": "chat-tools"
+  },
+  {
+    "en": "model selection",
+    "cn": "模型选择",
+    "example": "Use the model selection dropdown to switch between versions",
+    "category": "chat-tools"
+  },
+  {
+    "en": "temperature",
+    "cn": "温度参数（控制输出随机性，0-2）",
+    "example": "Lower temperature for more focused and deterministic output",
+    "category": "chat-tools"
+  },
+  {
+    "en": "system message",
+    "cn": "系统消息",
+    "example": "Configure the system message to set the AI's behavior",
+    "category": "chat-tools"
+  },
+  {
+    "en": "context window",
+    "cn": "上下文窗口",
+    "example": "The context window holds up to 128K tokens of conversation",
+    "category": "chat-tools"
+  },
+  {
+    "en": "token limit",
+    "cn": "Token 限制",
+    "example": "You exceeded the token limit, please start a new conversation",
+    "category": "chat-tools"
+  },
+  {
+    "en": "max tokens",
+    "cn": "最大输出 Token",
+    "example": "Set max tokens to control the length of the response",
+    "category": "chat-tools"
+  },
+  {
+    "en": "top-p",
+    "cn": "核采样/Top-p（Nucleus Sampling）",
+    "example": "Adjust top-p for nucleus sampling of the output",
+    "category": "chat-tools"
+  },
+  {
+    "en": "streaming",
+    "cn": "流式输出",
+    "example": "Enable streaming for real-time response generation",
+    "category": "chat-tools"
+  },
+  {
+    "en": "error message",
+    "cn": "错误消息",
+    "example": "An error message appeared: \"Service temporarily unavailable\"",
+    "category": "chat-tools"
+  },
+  {
+    "en": "timeout",
+    "cn": "超时",
+    "example": "The request timed out after 30 seconds of waiting",
+    "category": "chat-tools"
+  },
+  {
+    "en": "server error",
+    "cn": "服务器错误",
+    "example": "A 500 server error occurred, try again later",
+    "category": "chat-tools"
+  },
+  {
+    "en": "network error",
+    "cn": "网络错误",
+    "example": "Check your connection, a network error was detected",
+    "category": "chat-tools"
+  },
+  {
+    "en": "unauthorized",
+    "cn": "未授权",
+    "example": "You are unauthorized to access this resource",
+    "category": "chat-tools"
+  },
+  {
+    "en": "quota exceeded",
+    "cn": "配额超出",
+    "example": "Your quota has been exceeded for the current billing period",
+    "category": "chat-tools"
+  },
+  {
+    "en": "retry",
+    "cn": "重试",
+    "example": "Click retry to attempt the request again",
+    "category": "chat-tools"
+  },
+  {
+    "en": "fallback",
+    "cn": "降级/兜底策略（Fallback）",
+    "example": "The system will fallback to a smaller model if the primary is overloaded",
+    "category": "chat-tools"
+  },
+  {
+    "en": "regenerate",
+    "cn": "重新生成",
+    "example": "Click regenerate to get a different response",
+    "category": "chat-tools"
+  },
+  {
+    "en": "copy",
+    "cn": "复制",
+    "example": "Copy the response to your clipboard",
+    "category": "chat-tools"
+  },
+  {
+    "en": "edit",
+    "cn": "编辑",
+    "example": "Edit your previous message to refine the query",
+    "category": "chat-tools"
+  },
+  {
+    "en": "share",
+    "cn": "分享",
+    "example": "Share this conversation via a public link",
+    "category": "chat-tools"
+  },
+  {
+    "en": "export",
+    "cn": "导出",
+    "example": "Export the conversation as a text file",
+    "category": "chat-tools"
+  },
+  {
+    "en": "delete",
+    "cn": "删除",
+    "example": "Delete this conversation from your history",
+    "category": "chat-tools"
+  },
+  {
+    "en": "pin",
+    "cn": "置顶",
+    "example": "Pin important conversations to the top of your list",
+    "category": "chat-tools"
+  },
+  {
+    "en": "search",
+    "cn": "搜索",
+    "example": "Search through your conversation history",
+    "category": "chat-tools"
+  },
+  {
+    "en": "attachment",
+    "cn": "附件",
+    "example": "You can upload images and files as attachments",
+    "category": "chat-tools"
+  },
+  {
+    "en": "upload",
+    "cn": "上传",
+    "example": "Upload a file for the AI to analyze",
+    "category": "chat-tools"
+  },
+  {
+    "en": "thumbnail",
+    "cn": "缩略图",
+    "example": "The thumbnail preview shows a summary of the shared chat",
+    "category": "chat-tools"
+  },
+  {
+    "en": "toggle",
+    "cn": "切换开关",
+    "example": "Toggle dark mode in the settings panel",
+    "category": "chat-tools"
+  },
+  {
+    "en": "dropdown",
+    "cn": "下拉菜单",
+    "example": "Select a model from the dropdown menu",
+    "category": "chat-tools"
+  },
+  {
+    "en": "sidebar",
+    "cn": "侧边栏",
+    "example": "The conversation list is in the left sidebar",
+    "category": "chat-tools"
+  },
+  {
+    "en": "tooltip",
+    "cn": "工具提示",
+    "example": "Hover over the icon to see a tooltip with more information",
+    "category": "chat-tools"
+  },
+  {
+    "en": "account",
+    "cn": "账户",
+    "example": "Manage your account settings from the profile menu",
+    "category": "chat-tools"
+  },
+  {
+    "en": "subscription",
+    "cn": "订阅",
+    "example": "Upgrade your subscription for higher usage limits",
+    "category": "chat-tools"
+  },
+  {
+    "en": "usage stats",
+    "cn": "使用统计",
+    "example": "View your usage stats on the dashboard",
+    "category": "chat-tools"
+  },
+  {
+    "en": "billing",
+    "cn": "计费",
+    "example": "Billing cycles run from the 1st of each month",
+    "category": "chat-tools"
+  },
+  {
+    "en": "plan",
+    "cn": "套餐",
+    "example": "The Pro plan includes priority access during peak times",
+    "category": "chat-tools"
+  },
+  {
+    "en": "team workspace",
+    "cn": "团队工作区",
+    "example": "Invite members to your team workspace for collaboration",
+    "category": "chat-tools"
+  },
+  {
+    "en": "keyboard shortcut",
+    "cn": "键盘快捷键",
+    "example": "Use Ctrl+Enter as a keyboard shortcut to submit",
+    "category": "chat-tools"
+  },
+  {
+    "en": "markdown support",
+    "cn": "Markdown 支持",
+    "example": "The chat supports markdown for code blocks and lists",
+    "category": "chat-tools"
+  },
+  {
+    "en": "code block",
+    "cn": "代码块",
+    "example": "Paste your code in a code block for syntax highlighting",
+    "category": "chat-tools"
+  },
+  {
+    "en": "syntax highlighting",
+    "cn": "语法高亮",
+    "example": "Enable syntax highlighting for better code readability",
+    "category": "chat-tools"
+  },
+  {
+    "en": "inline citation",
+    "cn": "内联引用",
+    "example": "The model provides inline citations for factual claims",
+    "category": "chat-tools"
+  },
+  {
+    "en": "temperature slider",
+    "cn": "温度滑块",
+    "example": "Drag the temperature slider to adjust creativity",
+    "category": "chat-tools"
+  },
+  {
+    "en": "LLM",
+    "cn": "大语言模型",
+    "example": "LLMs like GPT-4 can generate coherent paragraphs across virtually any topic",
+    "category": "core-ml-terms"
+  },
+  {
+    "en": "Transformer",
+    "cn": "Transformer 架构",
+    "example": "The Transformer architecture replaced RNNs as the dominant model for sequence tasks",
+    "category": "core-ml-terms"
+  },
+  {
+    "en": "RNN",
+    "cn": "循环神经网络",
+    "example": "RNNs process sequential data step by step, maintaining a hidden state",
+    "category": "core-ml-terms"
+  },
+  {
+    "en": "CNN",
+    "cn": "卷积神经网络",
+    "example": "CNNs use convolutional filters to extract spatial features from images",
+    "category": "core-ml-terms"
+  },
+  {
+    "en": "GAN",
+    "cn": "生成对抗网络",
+    "example": "A GAN pits a generator against a discriminator to produce realistic images",
+    "category": "core-ml-terms"
+  },
+  {
+    "en": "VAE",
+    "cn": "变分自编码器",
+    "example": "VAEs learn a latent representation by encoding inputs into a distribution",
+    "category": "core-ml-terms"
+  },
+  {
+    "en": "Diffusion Model",
+    "cn": "扩散模型",
+    "example": "Diffusion models generate images by gradually denoising random noise",
+    "category": "core-ml-terms"
+  },
+  {
+    "en": "MoE (Mixture of Experts)",
+    "cn": "混合专家模型",
+    "example": "MoE activates only a subset of parameters per token for efficiency",
+    "category": "core-ml-terms"
+  },
+  {
+    "en": "Encoder-Decoder",
+    "cn": "编码器-解码器",
+    "example": "The encoder maps input to a latent vector, the decoder reconstructs output",
+    "category": "core-ml-terms"
+  },
+  {
+    "en": "Attention Mechanism",
+    "cn": "注意力机制",
+    "example": "Attention weights let the model focus on relevant parts of the input",
+    "category": "core-ml-terms"
+  },
+  {
+    "en": "Fine-tuning",
+    "cn": "微调",
+    "example": "Fine-tune a pretrained model on domain data to adapt it to specialized tasks",
+    "category": "core-ml-terms"
+  },
+  {
+    "en": "RLHF",
+    "cn": "基于人类反馈的强化学习",
+    "example": "RLHF aligns model outputs with human preferences through reward training",
+    "category": "core-ml-terms"
+  },
+  {
+    "en": "Transfer Learning",
+    "cn": "迁移学习",
+    "example": "Transfer learning reuses features from one model for a different task",
+    "category": "core-ml-terms"
+  },
+  {
+    "en": "Backpropagation",
+    "cn": "反向传播",
+    "example": "Backpropagation computes gradients by propagating error backward through layers",
+    "category": "core-ml-terms"
+  },
+  {
+    "en": "SGD",
+    "cn": "随机梯度下降",
+    "example": "SGD updates weights using a random mini-batch of training examples",
+    "category": "core-ml-terms"
+  },
+  {
+    "en": "Dropout",
+    "cn": "随机失活",
+    "example": "Dropout randomly zeroes out neurons during training to reduce overfitting",
+    "category": "core-ml-terms"
+  },
+  {
+    "en": "Batch Normalization",
+    "cn": "批归一化（BatchNorm，加速训练收敛）",
+    "example": "Batch normalization stabilizes training by normalizing layer inputs",
+    "category": "core-ml-terms"
+  },
+  {
+    "en": "Gradient Descent",
+    "cn": "梯度下降",
+    "example": "Gradient descent moves weights in the direction of steepest error decrease",
+    "category": "core-ml-terms"
+  },
+  {
+    "en": "Early Stopping",
+    "cn": "早停法",
+    "example": "Early stopping halts training when validation performance stops improving",
+    "category": "core-ml-terms"
+  },
+  {
+    "en": "Supervised Learning",
+    "cn": "监督学习",
+    "example": "Supervised learning maps input-output pairs using labeled data",
+    "category": "core-ml-terms"
+  },
+  {
+    "en": "Unsupervised Learning",
+    "cn": "无监督学习",
+    "example": "Unsupervised learning discovers patterns in data without labels",
+    "category": "core-ml-terms"
+  },
+  {
+    "en": "Self-Supervised Learning",
+    "cn": "自监督学习",
+    "example": "Self-supervised learning generates pseudo-labels from the input itself",
+    "category": "core-ml-terms"
+  },
+  {
+    "en": "Accuracy",
+    "cn": "准确率",
+    "example": "Accuracy measures the proportion of correct predictions among all predictions",
+    "category": "core-ml-terms"
+  },
+  {
+    "en": "Precision",
+    "cn": "精确率",
+    "example": "Precision measures how many positive predictions were actually correct",
+    "category": "core-ml-terms"
+  },
+  {
+    "en": "Recall",
+    "cn": "召回率",
+    "example": "Recall measures how many actual positive cases were correctly identified",
+    "category": "core-ml-terms"
+  },
+  {
+    "en": "F1 Score",
+    "cn": "F1 分数",
+    "example": "F1 is the harmonic mean of precision and recall for imbalanced data",
+    "category": "core-ml-terms"
+  },
+  {
+    "en": "Perplexity",
+    "cn": "困惑度",
+    "example": "Perplexity quantifies how well a language model predicts text",
+    "category": "core-ml-terms"
+  },
+  {
+    "en": "BLEU",
+    "cn": "BLEU 分数",
+    "example": "BLEU evaluates translation by comparing n-gram overlap with human references",
+    "category": "core-ml-terms"
+  },
+  {
+    "en": "ROUGE",
+    "cn": "ROUGE 分数",
+    "example": "ROUGE measures summarization quality by counting overlapping n-grams",
+    "category": "core-ml-terms"
+  },
+  {
+    "en": "AUC-ROC",
+    "cn": "ROC 曲线下面积",
+    "example": "AUC-ROC measures the model's ability to distinguish classes",
+    "category": "core-ml-terms"
+  },
+  {
+    "en": "Tokenization",
+    "cn": "分词",
+    "example": "Tokenization splits raw text into tokens the model can process",
+    "category": "core-ml-terms"
+  },
+  {
+    "en": "Embedding",
+    "cn": "嵌入表示",
+    "example": "Embeddings map discrete tokens into dense continuous vector spaces",
+    "category": "core-ml-terms"
+  },
+  {
+    "en": "Normalization",
+    "cn": "归一化",
+    "example": "Normalization scales features to a standard range for stable training",
+    "category": "core-ml-terms"
+  },
+  {
+    "en": "Data Augmentation",
+    "cn": "数据增强",
+    "example": "Data augmentation applies transforms to expand the training set",
+    "category": "core-ml-terms"
+  },
+  {
+    "en": "Dataset",
+    "cn": "数据集",
+    "example": "The dataset must be representative of the real-world distribution",
+    "category": "core-ml-terms"
+  },
+  {
+    "en": "Label",
+    "cn": "标签",
+    "example": "Each sample has a ground-truth label indicating its category",
+    "category": "core-ml-terms"
+  },
+  {
+    "en": "Feature",
+    "cn": "特征",
+    "example": "Feature engineering selects predictive input dimensions",
+    "category": "core-ml-terms"
+  },
+  {
+    "en": "Pipeline",
+    "cn": "数据处理流水线",
+    "example": "A data pipeline chains preprocessing steps like cleaning and tokenizing",
+    "category": "core-ml-terms"
+  },
+  {
+    "en": "Inference",
+    "cn": "推理",
+    "example": "Inference is the forward pass where a trained model generates predictions",
+    "category": "core-ml-terms"
+  },
+  {
+    "en": "Quantization",
+    "cn": "量化",
+    "example": "Quantization reduces weights from FP16 to INT4, shrinking memory by 4x",
+    "category": "core-ml-terms"
+  },
+  {
+    "en": "Distillation",
+    "cn": "知识蒸馏",
+    "example": "Knowledge distillation trains a small student to mimic a large teacher",
+    "category": "core-ml-terms"
+  },
+  {
+    "en": "Serving",
+    "cn": "模型服务",
+    "example": "Model serving exposes the model via an API endpoint for predictions",
+    "category": "core-ml-terms"
+  },
+  {
+    "en": "Containerization",
+    "cn": "容器化",
+    "example": "Containerization packages the model and dependencies into a Docker image",
+    "category": "core-ml-terms"
+  },
+  {
+    "en": "Pruning",
+    "cn": "模型剪枝",
+    "example": "Pruning removes unimportant weights to speed up inference",
+    "category": "core-ml-terms"
+  },
+  {
+    "en": "RAG (Retrieval Augmented Generation)",
+    "cn": "检索增强生成",
+    "example": "RAG retrieves documents and feeds them into LLM context",
+    "category": "core-ml-terms"
+  },
+  {
+    "en": "Agent",
+    "cn": "智能体",
+    "example": "An AI agent autonomously plans subtasks and calls tools toward a goal",
+    "category": "core-ml-terms"
+  },
+  {
+    "en": "Chain-of-Thought",
+    "cn": "思维链",
+    "example": "Chain-of-thought prompting asks the model to reason step by step",
+    "category": "core-ml-terms"
+  },
+  {
+    "en": "Multi-modal",
+    "cn": "多模态",
+    "example": "Multi-modal models process text, images, audio, and video simultaneously",
+    "category": "core-ml-terms"
+  },
+  {
+    "en": "Few-shot Learning",
+    "cn": "少样本学习",
+    "example": "Few-shot learning generalizes from just a few labeled examples",
+    "category": "core-ml-terms"
+  },
+  {
+    "en": "Zero-shot Learning",
+    "cn": "零样本学习",
+    "example": "Zero-shot classification recognizes categories never trained on",
+    "category": "core-ml-terms"
+  },
+  {
+    "en": "Prompt Engineering",
+    "cn": "提示工程",
+    "example": "Prompt engineering crafts input instructions to steer model outputs",
+    "category": "core-ml-terms"
+  },
+  {
+    "en": "code completion",
+    "cn": "代码补全",
+    "example": "AI-powered code completion suggests the next line as you type",
+    "category": "dev-tools"
+  },
+  {
+    "en": "inline suggestion",
+    "cn": "内联建议",
+    "example": "Accept the inline suggestion with Tab",
+    "category": "dev-tools"
+  },
+  {
+    "en": "ghost text",
+    "cn": "幽灵文本",
+    "example": "The ghost text shows what Copilot predicts you'll type next",
+    "category": "dev-tools"
+  },
+  {
+    "en": "accept / reject",
+    "cn": "接受 / 拒绝",
+    "example": "Press Tab to accept the suggestion, or Esc to reject it",
+    "category": "dev-tools"
+  },
+  {
+    "en": "multi-line suggestion",
+    "cn": "多行建议",
+    "example": "Cursor can generate multi-line suggestions for entire functions",
+    "category": "dev-tools"
+  },
+  {
+    "en": "chat context",
+    "cn": "对话上下文",
+    "example": "Add the current file to the chat context for more accurate answers",
+    "category": "dev-tools"
+  },
+  {
+    "en": "agent mode",
+    "cn": "代理模式",
+    "example": "In agent mode, the AI can read files and run terminal commands",
+    "category": "dev-tools"
+  },
+  {
+    "en": "diff view",
+    "cn": "差异视图",
+    "example": "Review AI-generated changes in the diff view before applying",
+    "category": "dev-tools"
+  },
+  {
+    "en": "apply / discard",
+    "cn": "应用 / 丢弃",
+    "example": "Apply the edit to your file, or discard it if unsatisfied",
+    "category": "dev-tools"
+  },
+  {
+    "en": "code review",
+    "cn": "代码审查",
+    "example": "Use AI code review to catch bugs before committing",
+    "category": "dev-tools"
+  },
+  {
+    "en": "model pull",
+    "cn": "拉取模型",
+    "example": "Run ollama pull llama3 to download the model locally",
+    "category": "dev-tools"
+  },
+  {
+    "en": "model push",
+    "cn": "推送模型",
+    "example": "Use huggingface-cli push to upload your trained model",
+    "category": "dev-tools"
+  },
+  {
+    "en": "tokenizer",
+    "cn": "分词器",
+    "example": "The tokenizer converts raw text into input IDs",
+    "category": "dev-tools"
+  },
+  {
+    "en": "checkpoint",
+    "cn": "检查点",
+    "example": "Load a pretrained checkpoint from the Hub",
+    "category": "dev-tools"
+  },
+  {
+    "en": "hallucination",
+    "cn": "幻觉",
+    "example": "Hallucination occurs when the model outputs incorrect facts confidently",
+    "category": "dev-tools"
+  },
+  {
+    "en": "runtime",
+    "cn": "运行时",
+    "example": "Google Colab provides a free GPU runtime for experiments",
+    "category": "dev-tools"
+  },
+  {
+    "en": "restart runtime",
+    "cn": "重启运行时",
+    "example": "Click restart runtime to clear memory and start fresh",
+    "category": "dev-tools"
+  },
+  {
+    "en": "accelerator",
+    "cn": "加速器",
+    "example": "Change the accelerator type from None to GPU in Colab settings",
+    "category": "dev-tools"
+  },
+  {
+    "en": "cell",
+    "cn": "代码单元格",
+    "example": "Press Shift+Enter to execute the current cell",
+    "category": "dev-tools"
+  },
+  {
+    "en": "notebook",
+    "cn": "Jupyter Notebook（交互式编程环境）",
+    "example": "Export your notebook as a Python script before deployment",
+    "category": "dev-tools"
+  },
+  {
+    "en": "session",
+    "cn": "会话",
+    "example": "Colab sessions expire after a period of inactivity",
+    "category": "dev-tools"
+  },
+  {
+    "en": "serve / deployment",
+    "cn": "部署",
+    "example": "Use Ollama's built-in server to serve models via REST API",
+    "category": "dev-tools"
+  },
+  {
+    "en": "endpoint",
+    "cn": "端点",
+    "example": "Call the inference endpoint with a POST request",
+    "category": "dev-tools"
+  },
+  {
+    "en": "environment variable",
+    "cn": "环境变量",
+    "example": "Store your API key as an environment variable",
+    "category": "dev-tools"
+  },
+  {
+    "en": "dependency",
+    "cn": "依赖项",
+    "example": "Install all dependencies from requirements.txt",
+    "category": "dev-tools"
+  },
+  {
+    "en": "traceback",
+    "cn": "错误回溯",
+    "example": "Read the traceback from bottom to top to find the root cause",
+    "category": "dev-tools"
+  },
+  {
+    "en": "OOM (out of memory)",
+    "cn": "内存不足",
+    "example": "Reduce batch size to avoid OOM errors",
+    "category": "dev-tools"
+  },
+  {
+    "en": "warning",
+    "cn": "警告",
+    "example": "Ignore deprecation warnings if your code still runs correctly",
+    "category": "dev-tools"
+  },
+  {
+    "en": "sanity check",
+    "cn": "健全性检查（Sanity Check）",
+    "example": "Run a quick sanity check to verify the model outputs",
+    "category": "dev-tools"
+  },
+  {
+    "en": "logits",
+    "cn": "对数概率",
+    "example": "Apply softmax to logits to convert them into probabilities",
+    "category": "dev-tools"
+  },
+  {
+    "en": "gradient",
+    "cn": "梯度",
+    "example": "Gradients are zero during inference",
+    "category": "dev-tools"
+  },
+  {
+    "en": "assertion error",
+    "cn": "断言错误",
+    "example": "An assertion error means a condition was false",
+    "category": "dev-tools"
+  },
+  {
+    "en": "cache miss",
+    "cn": "缓存未命中",
+    "example": "A cache miss means the result must be recomputed",
+    "category": "dev-tools"
+  },
+  {
+    "en": "negative prompt",
+    "cn": "负面提示",
+    "example": "Use negative prompt to exclude unwanted elements",
+    "category": "media-tools"
+  },
+  {
+    "en": "seed",
+    "cn": "随机种子",
+    "example": "Use seed 42 for reproducible results",
+    "category": "media-tools"
+  },
+  {
+    "en": "aspect ratio",
+    "cn": "宽高比",
+    "example": "Set aspect ratio to 16:9 for a widescreen image",
+    "category": "media-tools"
+  },
+  {
+    "en": "upscale",
+    "cn": "超分辨率重建（AI 放大）",
+    "example": "Upscale the generated image to 4K resolution",
+    "category": "media-tools"
+  },
+  {
+    "en": "denoising",
+    "cn": "去噪",
+    "example": "Adjust the denoising strength to control image changes",
+    "category": "media-tools"
+  },
+  {
+    "en": "sampling steps",
+    "cn": "采样步数",
+    "example": "Lower sampling steps for faster generation",
+    "category": "media-tools"
+  },
+  {
+    "en": "CFG scale",
+    "cn": "提示词引导强度",
+    "example": "Increase CFG scale for closer prompt adherence",
+    "category": "media-tools"
+  },
+  {
+    "en": "batch size",
+    "cn": "批量大小",
+    "example": "Set batch size to 4 to generate four images at once",
+    "category": "media-tools"
+  },
+  {
+    "en": "LoRA",
+    "cn": "低秩适应模型",
+    "example": "Apply a LoRA to add a specific art style",
+    "category": "media-tools"
+  },
+  {
+    "en": "sampler",
+    "cn": "采样器",
+    "example": "Try the DPM++ 2M Karras sampler for faster convergence",
+    "category": "media-tools"
+  },
+  {
+    "en": "latent space",
+    "cn": "潜空间",
+    "example": "The diffusion process operates in latent space",
+    "category": "media-tools"
+  },
+  {
+    "en": "inpainting",
+    "cn": "局部重绘",
+    "example": "Use inpainting to replace a specific area of the image",
+    "category": "media-tools"
+  },
+  {
+    "en": "outpainting",
+    "cn": "扩展绘制",
+    "example": "Outpainting extends the canvas beyond the original boundaries",
+    "category": "media-tools"
+  },
+  {
+    "en": "img2img",
+    "cn": "图生图",
+    "example": "Use img2img mode to transform an existing image",
+    "category": "media-tools"
+  },
+  {
+    "en": "resolution",
+    "cn": "分辨率",
+    "example": "Set the resolution to 1024x1024 for square output",
+    "category": "media-tools"
+  },
+  {
+    "en": "tile",
+    "cn": "平铺",
+    "example": "Enable tile mode for seamless repeating patterns",
+    "category": "media-tools"
+  },
+  {
+    "en": "weight",
+    "cn": "权重",
+    "example": "Assign higher weight to keywords you want emphasized",
+    "category": "media-tools"
+  },
+  {
+    "en": "remaster",
+    "cn": "重制",
+    "example": "Use remaster to enhance an older generation",
+    "category": "media-tools"
+  },
+  {
+    "en": "stylize",
+    "cn": "风格化强度（Stylize 参数）",
+    "example": "Increase stylize for more artistic results",
+    "category": "media-tools"
+  },
+  {
+    "en": "raw mode",
+    "cn": "Raw模式（关闭自动风格化后处理）",
+    "example": "Switch to raw mode for less automatic enhancement",
+    "category": "media-tools"
+  },
+  {
+    "en": "chaos",
+    "cn": "多样性/混乱度（Chaos 参数，控制构图差异）",
+    "example": "Set higher chaos for more diverse compositions",
+    "category": "media-tools"
+  },
+  {
+    "en": "keyframe",
+    "cn": "关键帧",
+    "example": "Insert a keyframe to define the start of animation",
+    "category": "media-tools"
+  },
+  {
+    "en": "interpolation",
+    "cn": "帧插值（Frame Interpolation）",
+    "example": "Use frame interpolation for smooth slow-motion video",
+    "category": "media-tools"
+  },
+  {
+    "en": "motion brush",
+    "cn": "运动画笔",
+    "example": "Paint the motion brush to define movement areas",
+    "category": "media-tools"
+  },
+  {
+    "en": "text-to-video",
+    "cn": "文生视频",
+    "example": "Generate a short clip from your text prompt",
+    "category": "media-tools"
+  },
+  {
+    "en": "video-to-video",
+    "cn": "视频转视频",
+    "example": "Apply a new style to existing footage",
+    "category": "media-tools"
+  },
+  {
+    "en": "timeline",
+    "cn": "时间线",
+    "example": "Drag clips onto the timeline to arrange the sequence",
+    "category": "media-tools"
+  },
+  {
+    "en": "render",
+    "cn": "渲染",
+    "example": "The final render takes about 5 minutes for 1080p",
+    "category": "media-tools"
+  },
+  {
+    "en": "generation",
+    "cn": "生成",
+    "example": "Each video generation costs one credit",
+    "category": "media-tools"
+  },
+  {
+    "en": "erase",
+    "cn": "智能擦除/目标移除（Inpainting Erase）",
+    "example": "Use erase tool to remove objects from every frame",
+    "category": "media-tools"
+  },
+  {
+    "en": "extend",
+    "cn": "画面扩展/外扩生成（Outpainting）",
+    "example": "Extend the video by adding 4 more seconds of content",
+    "category": "media-tools"
+  },
+  {
+    "en": "fade",
+    "cn": "淡入淡出",
+    "example": "Apply a fade-in effect at the beginning",
+    "category": "media-tools"
+  },
+  {
+    "en": "transition",
+    "cn": "转场",
+    "example": "Add a smooth transition between two clips",
+    "category": "media-tools"
+  },
+  {
+    "en": "mask",
+    "cn": "遮罩",
+    "example": "Draw a mask to apply effects only to that area",
+    "category": "media-tools"
+  },
+  {
+    "en": "voice cloning",
+    "cn": "语音克隆",
+    "example": "Upload a 30-second sample for voice cloning",
+    "category": "media-tools"
+  },
+  {
+    "en": "text-to-speech",
+    "cn": "文字转语音",
+    "example": "The TTS model generates natural narration",
+    "category": "media-tools"
+  },
+  {
+    "en": "voice model",
+    "cn": "语音模型",
+    "example": "Switch to a different voice model for tone",
+    "category": "media-tools"
+  },
+  {
+    "en": "pitch",
+    "cn": "音高",
+    "example": "Adjust pitch to make the voice sound younger or deeper",
+    "category": "media-tools"
+  },
+  {
+    "en": "speed",
+    "cn": "语速",
+    "example": "Increase speed for faster delivery",
+    "category": "media-tools"
+  },
+  {
+    "en": "stability",
+    "cn": "生成稳定性（TTS 参数，控制韵律变化）",
+    "example": "Lower stability allows more emotional variation",
+    "category": "media-tools"
+  },
+  {
+    "en": "clarity",
+    "cn": "语音清晰度（TTS 参数，减少背景噪声）",
+    "example": "Set clarity higher to reduce background artifacts",
+    "category": "media-tools"
+  },
+  {
+    "en": "style exaggeration",
+    "cn": "风格夸张度",
+    "example": "Increase for more dramatic expression",
+    "category": "media-tools"
+  },
+  {
+    "en": "custom generation",
+    "cn": "自定义生成",
+    "example": "Use custom generation for lyrics and style",
+    "category": "media-tools"
+  },
+  {
+    "en": "instrumental",
+    "cn": "伴奏",
+    "example": "Generate an instrumental track without vocals",
+    "category": "media-tools"
+  },
+  {
+    "en": "lyrics",
+    "cn": "歌词",
+    "example": "Paste your lyrics for the AI to compose a melody",
+    "category": "media-tools"
+  },
+  {
+    "en": "duration",
+    "cn": "时长",
+    "example": "Set the audio clip duration to 30 seconds",
+    "category": "media-tools"
+  },
+  {
+    "en": "genre",
+    "cn": "音乐风格",
+    "example": "Choose pop, rock, or lo-fi for your song",
+    "category": "media-tools"
+  },
+  {
+    "en": "chorus",
+    "cn": "副歌",
+    "example": "The chorus is the most energetic part of the song",
+    "category": "media-tools"
+  },
+  {
+    "en": "intro",
+    "cn": "前奏",
+    "example": "The intro sets the mood before vocals begin",
+    "category": "media-tools"
+  },
+  {
+    "en": "outro",
+    "cn": "尾声",
+    "example": "The outro fades out to end the track",
+    "category": "media-tools"
+  },
+  {
+    "en": "stem",
+    "cn": "音轨分轨",
+    "example": "Export the vocal stem separately from the instrumental",
+    "category": "media-tools"
+  },
+  {
+    "en": "sound effect",
+    "cn": "音效",
+    "example": "Generate sound effects like footsteps or rain",
+    "category": "media-tools"
+  },
+  {
+    "en": "whisper",
+    "cn": "气声/Whisper 模式（TTS 语音风格）",
+    "example": "Some voice models support whisper mode",
+    "category": "media-tools"
+  },
+  {
+    "en": "variation",
+    "cn": "变体",
+    "example": "Generate three variations with different intonations",
+    "category": "media-tools"
+  },
+  {
+    "en": "iteration",
+    "cn": "迭代次数",
+    "example": "Each iteration refines the result",
+    "category": "media-tools"
+  },
+  {
+    "en": "queue",
+    "cn": "队列",
+    "example": "Your job has been added to the queue",
+    "category": "media-tools"
+  },
+  {
+    "en": "progress bar",
+    "cn": "进度条",
+    "example": "The progress bar shows remaining time",
+    "category": "media-tools"
+  },
+  {
+    "en": "cancel",
+    "cn": "取消",
+    "example": "Cancel the current job to adjust your prompt",
+    "category": "media-tools"
+  },
+  {
+    "en": "version",
+    "cn": "版本",
+    "example": "Use version 6 for the best photorealism",
+    "category": "media-tools"
+  },
+  {
+    "en": "preset",
+    "cn": "预设",
+    "example": "Apply a preset with optimized settings",
+    "category": "media-tools"
+  },
+  {
+    "en": "profile",
+    "cn": "配置文件",
+    "example": "Save your settings as a profile for quick access",
+    "category": "media-tools"
+  },
+  {
+    "en": "history",
+    "cn": "历史记录",
+    "example": "Browse your generation history to reuse past results",
+    "category": "media-tools"
+  },
+  {
+    "en": "gallery",
+    "cn": "作品集",
+    "example": "Share your creations in the community gallery",
+    "category": "media-tools"
+  },
+  {
+    "en": "format",
+    "cn": "格式",
+    "example": "Choose JPEG for smaller file size",
+    "category": "media-tools"
+  },
+  {
+    "en": "quality",
+    "cn": "质量",
+    "example": "Set quality to 100 for maximum detail",
+    "category": "media-tools"
+  },
+  {
+    "en": "ratio",
+    "cn": "比例",
+    "example": "The standard ratio for Instagram is 1:1",
+    "category": "media-tools"
+  },
+  {
+    "en": "dimension",
+    "cn": "尺寸",
+    "example": "Max dimension is 2048 pixels",
+    "category": "media-tools"
+  },
+  {
+    "en": "fidelity",
+    "cn": "保真度",
+    "example": "Higher fidelity preserves more details",
+    "category": "media-tools"
+  },
+  {
+    "en": "guidance",
+    "cn": "提示词引导强度（Guidance/CFG Scale）",
+    "example": "Guidance scale determines prompt adherence",
+    "category": "media-tools"
+  },
+  {
+    "en": "scheduler",
+    "cn": "调度器",
+    "example": "Change scheduler to affect the noise schedule",
+    "category": "media-tools"
+  },
+  {
+    "en": "snapshot",
+    "cn": "快照",
+    "example": "Take a snapshot of your workflow to save the node layout",
+    "category": "media-tools"
+  },
+  {
+    "en": "node",
+    "cn": "节点",
+    "example": "Connect the Checkpoint Loader node to KSampler",
+    "category": "media-tools"
+  },
+  {
+    "en": "workflow",
+    "cn": "工作流",
+    "example": "Share your ComfyUI workflow for reproducibility",
+    "category": "media-tools"
+  }
+]

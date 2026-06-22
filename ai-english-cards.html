@@ -1,0 +1,1244 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#D4A017">
+<title>AI 英语词卡</title>
+<style>
+  :root {
+    --bg: #f5f5f7;
+    --card-bg: #ffffff;
+    --card-shadow: 0 8px 30px rgba(0,0,0,0.12);
+    --text: #1d1d1f;
+    --text-secondary: #86868b;
+    --accent: #D4A017;
+    --accent-light: #f5e6b8;
+    --nav-bg: rgba(255,255,255,0.8);
+    --nav-border: #e5e5ea;
+    --btn-hover: #f0f0f0;
+  }
+  /* Dark theme: manual override */
+  :root[data-theme="dark"] {
+    --bg: #1c1c1e;
+    --card-bg: #2c2c2e;
+    --card-shadow: 0 8px 30px rgba(0,0,0,0.4);
+    --text: #f5f5f7;
+    --text-secondary: #98989e;
+    --accent: #D4A017;
+    --accent-light: #3a3010;
+    --nav-bg: rgba(44,44,46,0.9);
+    --nav-border: #38383a;
+    --btn-hover: #3a3a3c;
+  }
+  /* Dark theme: follow system (only when no manual override) */
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #1c1c1e;
+      --card-bg: #2c2c2e;
+      --card-shadow: 0 8px 30px rgba(0,0,0,0.4);
+      --text: #f5f5f7;
+      --text-secondary: #98989e;
+      --accent: #D4A017;
+      --accent-light: #3a3010;
+      --nav-bg: rgba(44,44,46,0.9);
+      --nav-border: #38383a;
+      --btn-hover: #3a3a3c;
+    }
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .header {
+    width: 100%;
+    max-width: 480px;
+    padding: 20px 20px 10px;
+    text-align: center;
+  }
+  .header h1 {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: 0.5px;
+  }
+  .header .subtitle {
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin-top: 4px;
+  }
+  .stats-bar {
+    width: 100%;
+    max-width: 480px;
+    padding: 10px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    color: var(--text-secondary);
+  }
+  .stats-bar .count {
+    font-weight: 600;
+    color: var(--text);
+  }
+  .controls {
+    display: flex;
+    gap: 8px;
+  }
+  .controls button {
+    background: none;
+    border: 1px solid var(--nav-border);
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: 12px;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .controls button.active {
+    background: var(--accent);
+    color: white;
+    border-color: var(--accent);
+  }
+  .controls button:hover {
+    background: var(--btn-hover);
+  }
+  .card-container {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    width: 100%;
+    max-width: 480px;
+    padding: 10px 20px;
+    perspective: 1000px;
+  }
+  .card {
+    width: 100%;
+    max-width: 400px;
+    min-height: 320px;
+    background: var(--card-bg);
+    border-radius: 20px;
+    box-shadow: var(--card-shadow);
+    cursor: pointer;
+    position: relative;
+    transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s;
+    transform-style: preserve-3d;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .card.flipped {
+    transform: rotateY(180deg);
+  }
+  .card-face {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    min-height: 320px;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 30px;
+    border-radius: 20px;
+  }
+  .card-front {
+    z-index: 2;
+  }
+  .card-back {
+    transform: rotateY(180deg);
+  }
+  .card .category-tag {
+    position: absolute;
+    top: 16px;
+    left: 20px;
+    font-size: 11px;
+    color: var(--text-secondary);
+    background: var(--bg);
+    padding: 3px 10px;
+    border-radius: 10px;
+    letter-spacing: 0.3px;
+  }
+  .card .flip-hint {
+    position: absolute;
+    bottom: 16px;
+    font-size: 11px;
+    color: var(--text-secondary);
+    opacity: 0.6;
+  }
+  .card .en {
+    font-size: 28px;
+    font-weight: 700;
+    text-align: center;
+    line-height: 1.3;
+    margin-bottom: 6px;
+    color: var(--text);
+  }
+  .card .pron {
+    text-align: center;
+    margin-bottom: 12px;
+  }
+  .card .pron-ipa {
+    font-size: 15px;
+    color: var(--text-secondary);
+    font-style: italic;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 10px;
+    border-radius: 12px;
+    transition: all 0.2s;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .card .pron-ipa:hover {
+    background: var(--btn-hover);
+  }
+  .card .pron-ipa .speaker-icon {
+    font-size: 16px;
+    font-style: normal;
+    opacity: 0.5;
+    transition: opacity 0.2s;
+  }
+  .card .pron-ipa:hover .speaker-icon {
+    opacity: 1;
+  }
+  .card .pron-ipa.speaking {
+    color: var(--accent);
+    animation: pulse 0.8s ease-in-out infinite;
+  }
+  .card .pron-ipa.speaking .speaker-icon {
+    opacity: 1;
+  }
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+  }
+  .card .pron-simple {
+    display: block;
+    font-size: 13px;
+    color: var(--text-secondary);
+    opacity: 0.7;
+    margin-top: 2px;
+  }
+  .card .cn {
+    font-size: 24px;
+    font-weight: 500;
+    text-align: center;
+    line-height: 1.4;
+    color: var(--accent);
+    margin-bottom: 16px;
+  }
+  .card .example {
+    font-size: 14px;
+    text-align: center;
+    line-height: 1.5;
+    color: var(--text-secondary);
+    font-style: italic;
+    max-width: 320px;
+    padding: 0 10px;
+  }
+  .card .example::before { content: '"'; }
+  .card .example::after { content: '"'; }
+  .nav-bar {
+    width: 100%;
+    max-width: 480px;
+    padding: 16px 20px 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  .nav-btn {
+    flex: 1;
+    padding: 14px 20px;
+    border: none;
+    border-radius: 14px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    touch-action: manipulation;
+  }
+  .nav-btn.prev {
+    background: var(--nav-bg);
+    color: var(--text);
+    border: 1px solid var(--nav-border);
+  }
+  .nav-btn.next {
+    background: var(--accent);
+    color: white;
+  }
+  .nav-btn:active {
+    transform: scale(0.96);
+  }
+  .nav-btn:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+    transform: none;
+  }
+  .progress-dots {
+    display: flex;
+    gap: 2px;
+    justify-content: flex-start;
+    padding: 8px 20px;
+    max-width: 480px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .progress-dots::-webkit-scrollbar { display: none; }
+  .dot {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--nav-border);
+    background-clip: content-box;
+    -webkit-background-clip: content-box;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: all 0.2s;
+    flex-shrink: 0;
+    padding: 14px;
+  }
+  .dot.active {
+    background: var(--accent);
+    width: 16px;
+    border-radius: 4px;
+  }
+  .dot.known {
+    background: #34c759;
+  }
+  @media (max-width: 400px) {
+    .card .en { font-size: 24px; }
+    .card .cn { font-size: 20px; }
+    .card { min-height: 280px; }
+    .card-face { min-height: 280px; padding: 30px 20px; }
+  }
+  .swipe-indicator {
+    text-align: center;
+    font-size: 11px;
+    color: var(--text-secondary);
+    opacity: 0.4;
+    padding: 2px;
+  }
+  /* Add-word form */
+  .add-form {
+    width: 100%;
+    max-width: 480px;
+    padding: 0 20px 12px;
+    display: none;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .add-form.show {
+    display: flex;
+  }
+  .add-form .input-row {
+    display: flex;
+    gap: 8px;
+  }
+  .add-form input {
+    flex: 1;
+    padding: 10px 14px;
+    border: 1px solid var(--nav-border);
+    border-radius: 12px;
+    font-size: 15px;
+    background: var(--card-bg);
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.2s;
+    font-family: inherit;
+  }
+  .add-form input:focus {
+    border-color: var(--accent);
+  }
+  .add-form input::placeholder {
+    color: var(--text-secondary);
+    opacity: 0.5;
+  }
+  .add-form .btn-add {
+    padding: 10px 18px;
+    background: var(--accent);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s;
+  }
+  .add-form .btn-add:active {
+    transform: scale(0.96);
+  }
+  .add-form .btn-add:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+  }
+  .add-form .add-status {
+    font-size: 12px;
+    color: var(--text-secondary);
+    min-height: 16px;
+    text-align: center;
+  }
+  .add-form .add-status.success { color: #34c759; }
+  .add-form .add-status.error { color: #ff3b30; }
+  .add-form .add-status.loading { color: var(--accent); }
+  .add-form .batch-toggle {
+    font-size: 12px;
+    color: var(--accent);
+    cursor: pointer;
+    text-align: right;
+    user-select: none;
+  }
+  .add-form textarea {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1px solid var(--nav-border);
+    border-radius: 12px;
+    font-size: 14px;
+    background: var(--card-bg);
+    color: var(--text);
+    outline: none;
+    resize: vertical;
+    min-height: 80px;
+    font-family: inherit;
+    display: none;
+  }
+  .add-form textarea.show { display: block; }
+  .add-form textarea:focus { border-color: var(--accent); }
+
+  /* Quiz mode */
+  .quiz-answers {
+    width: 100%;
+    max-width: 480px;
+    padding: 0 20px 12px;
+    display: none;
+    justify-content: center;
+    gap: 12px;
+  }
+  .quiz-answers.show { display: flex; }
+  .quiz-answers button {
+    flex: 1;
+    max-width: 160px;
+    padding: 14px 20px;
+    border: none;
+    border-radius: 14px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .quiz-answers button:active { transform: scale(0.96); }
+  .quiz-btn-correct { background: #34c759; color: white; }
+  .quiz-btn-wrong { background: #ff3b30; color: white; }
+  .quiz-progress {
+    text-align: center;
+    font-size: 12px;
+    color: var(--text-secondary);
+    padding: 4px;
+    min-height: 20px;
+  }
+
+  /* Star button */
+  .star-btn {
+    position: absolute;
+    top: 12px;
+    right: 20px;
+    font-size: 20px;
+    cursor: pointer;
+    opacity: 0.3;
+    transition: opacity 0.2s, transform 0.2s;
+    user-select: none;
+    z-index: 5;
+    background: none;
+    border: none;
+  }
+  .star-btn:hover { opacity: 0.7; }
+  .star-btn.starred { opacity: 1; transform: scale(1.2); }
+
+  /* Card actions (edit/delete for custom words) */
+  .card-actions {
+    position: absolute;
+    bottom: 40px;
+    display: flex;
+    gap: 8px;
+    opacity: 0.5;
+    transition: opacity 0.2s;
+    z-index: 5;
+  }
+  .card-actions button {
+    background: none;
+    border: none;
+    font-size: 14px;
+    cursor: pointer;
+    color: var(--text-secondary);
+    padding: 2px 6px;
+  }
+  .card-actions button:hover { color: var(--accent); }
+
+  /* Modal */
+  .modal-overlay {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.5);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+  }
+  .modal-overlay.show { display: flex; }
+  .modal {
+    background: var(--card-bg);
+    border-radius: 16px;
+    padding: 24px;
+    width: 90%;
+    max-width: 400px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+  }
+  .modal h3 { font-size: 18px; margin-bottom: 16px; color: var(--text); }
+  .modal label { font-size: 12px; color: var(--text-secondary); display: block; margin-bottom: 4px; margin-top: 12px; }
+  .modal input {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--nav-border);
+    border-radius: 10px;
+    font-size: 15px;
+    background: var(--bg);
+    color: var(--text);
+    outline: none;
+    font-family: inherit;
+  }
+  .modal input:focus { border-color: var(--accent); }
+  .modal-buttons {
+    display: flex;
+    gap: 8px;
+    margin-top: 20px;
+  }
+  .modal-buttons button {
+    flex: 1;
+    padding: 10px;
+    border: none;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .modal-btn-save { background: var(--accent); color: white; }
+  .modal-btn-delete { background: #ff3b30; color: white; }
+  .modal-btn-cancel { background: var(--btn-hover); color: var(--text); }
+
+  /* Stats panel */
+  .stats-panel {
+    width: 100%;
+    max-width: 480px;
+    padding: 6px 24px 0;
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    font-size: 12px;
+    color: var(--text-secondary);
+  }
+  .stats-panel span { white-space: nowrap; }
+  .stats-panel .stat-val { font-weight: 600; color: var(--accent); }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>🐴 AI 英语词卡</h1>
+  <div class="subtitle">学 AI 英语 · 从词卡开始</div>
+</div>
+
+<div class="stats-panel" id="statsPanel">
+  <span>📅 连续 <span class="stat-val" id="statStreak">0</span> 天</span>
+  <span>📖 今日 <span class="stat-val" id="statToday">0</span> 词</span>
+  <span>✅ 掌握 <span class="stat-val" id="statMastered">0</span> 词</span>
+</div>
+
+<div class="stats-bar">
+  <span>分类: <span id="categoryLabel">全部</span></span>
+  <span class="count"><span id="currentIndex">1</span> / <span id="totalCount">238</span></span>
+</div>
+
+<div class="controls">
+  <button id="shuffleBtn" onclick="toggleShuffle()">🔀 随机</button>
+  <button id="knownBtn" onclick="toggleKnown()" title="标记为已掌握">✓ 标记</button>
+  <button id="filterBtn" onclick="cycleFilter()">📂 筛选</button>
+  <button id="themeBtn" onclick="cycleTheme()">🌙 深色</button>
+  <button id="addWordBtn" onclick="toggleAddForm()">➕ 添加</button>
+  <button id="quizBtn" onclick="toggleQuiz()">🧪 测验</button>
+</div>
+
+<div class="add-form" id="addForm">
+  <div class="input-row">
+    <input type="text" id="addWordInput" placeholder="输入英语单词，如 serendipity" autocomplete="off">
+    <button class="btn-add" id="btnAddSubmit" onclick="addWord()">翻译并添加</button>
+  </div>
+  <div class="batch-toggle" onclick="toggleBatchMode()">📝 批量添加</div>
+    <textarea id="batchInput" placeholder="每行一个英语单词&#10;如：&#10;algorithm&#10;recursion&#10;compiler"></textarea>
+  <div class="add-status" id="addStatus"></div>
+</div>
+
+<div class="card-container">
+  <div class="card" id="card" onclick="flipCard()">
+    <div class="card-face card-front" id="frontFace">
+      <span class="category-tag" id="catTag">core-ml-terms</span>
+      <button class="star-btn" id="starBtn" onclick="toggleStar(event)" title="收藏">⭐</button>
+      <div class="en" id="enText">Transformer</div>
+      <div class="pron" id="pronGroup">
+        <span class="pron-ipa" id="pronIpa" onclick="speakWord(event)" title="点击发音"></span>
+        <span class="pron-simple" id="pronSimple"></span>
+      </div>
+      <div class="flip-hint">👆 点击翻面</div>
+    </div>
+    <div class="card-face card-back" id="backFace">
+      <span class="category-tag">释义</span>
+      <div class="cn" id="cnText">Transformer 架构</div>
+      <div class="example" id="exampleText">The Transformer architecture revolutionized NLP</div>
+      <div class="card-actions" id="cardActions" style="display:none">
+        <button onclick="editWord(event)" title="编辑">✏️</button>
+        <button onclick="deleteWord(event)" title="删除">🗑️</button>
+      </div>
+      <div class="flip-hint">👆 点击翻回</div>
+    </div>
+  </div>
+</div>
+
+<div class="quiz-progress" id="quizProgress"></div>
+<div class="quiz-answers" id="quizAnswers">
+  <button class="quiz-btn-wrong" onclick="quizAnswer(false)">✗ 忘了</button>
+  <button class="quiz-btn-correct" onclick="quizAnswer(true)">✓ 记得</button>
+</div>
+
+<div class="nav-bar">
+  <button class="nav-btn prev" id="prevBtn" onclick="prevCard()">← 上一张</button>
+  <button class="nav-btn next" id="nextBtn" onclick="nextCard()">下一张 →</button>
+</div>
+
+<div class="progress-dots" id="progressDots"></div>
+<div class="swipe-indicator">在卡片上左右滑动也可切换</div>
+
+<script>
+const vocab = [{"en": "API endpoint", "cn": "API 端点", "example": "Make a GET request to the /v1/completions endpoint to generate text", "category": "ai-ecosystem"}, {"en": "Rate limit", "cn": "速率限制", "example": "We hit the rate limit after 100 requests per minute", "category": "ai-ecosystem"}, {"en": "API key", "cn": "API 密钥", "example": "Store your API key in an environment variable, never hardcode it", "category": "ai-ecosystem"}, {"en": "Webhook", "cn": "Webhook 回调", "example": "Configure a webhook for real-time notifications", "category": "ai-ecosystem"}, {"en": "SDK (Software Development Kit)", "cn": "软件开发工具包", "example": "The Python SDK provides a high-level interface for the API", "category": "ai-ecosystem"}, {"en": "REST API", "cn": "RESTful API", "example": "Most AI services expose a REST API over HTTPS", "category": "ai-ecosystem"}, {"en": "Vector database", "cn": "向量数据库", "example": "Pinecone is a popular vector database for semantic search", "category": "ai-ecosystem"}, {"en": "Cloud GPU", "cn": "云 GPU 实例", "example": "We provisioned cloud GPU instances on AWS for fine-tuning", "category": "ai-ecosystem"}, {"en": "Edge computing", "cn": "边缘计算", "example": "Edge computing reduces latency by processing data locally", "category": "ai-ecosystem"}, {"en": "Model registry", "cn": "模型注册表", "example": "MLflow tracks versioned models across staging and production", "category": "ai-ecosystem"}, {"en": "Deployment", "cn": "部署", "example": "Automated deployment pushes new versions without downtime", "category": "ai-ecosystem"}, {"en": "A/B testing", "cn": "A/B 对比测试", "example": "We ran an A/B test comparing the old model against the new version", "category": "ai-ecosystem"}, {"en": "Rollback", "cn": "回滚", "example": "The alert triggered an automatic rollback to the previous version", "category": "ai-ecosystem"}, {"en": "Canary release", "cn": "金丝雀发布", "example": "The canary release routed 5% of traffic to the new model", "category": "ai-ecosystem"}, {"en": "CI/CD pipeline", "cn": "CI/CD 流水线", "example": "The CI/CD pipeline runs tests and deploys automatically", "category": "ai-ecosystem"}, {"en": "Human-in-the-loop (HITL)", "cn": "人机协同/人在回路（HITL）", "example": "Human review catches toxic outputs before reaching users", "category": "ai-ecosystem"}, {"en": "Responsible AI", "cn": "负责任 AI", "example": "Responsible AI principles guide transparency and fairness", "category": "ai-ecosystem"}, {"en": "Bias", "cn": "偏见", "example": "The training data contained bias causing stereotypical responses", "category": "ai-ecosystem"}, {"en": "Alignment", "cn": "对齐", "example": "RLHF improves model alignment with human preferences", "category": "ai-ecosystem"}, {"en": "Guardrails", "cn": "安全护栏", "example": "Output guardrails prevent the chatbot from generating harmful content", "category": "ai-ecosystem"}, {"en": "Latency", "cn": "延迟", "example": "P99 latency must stay under 500ms for the real-time API", "category": "ai-ecosystem"}, {"en": "Throughput", "cn": "吞吐量", "example": "Throughput tripled after switching to batched GPU inference", "category": "ai-ecosystem"}, {"en": "Cost optimization", "cn": "成本优化", "example": "Using a smaller model led to significant cost optimization", "category": "ai-ecosystem"}, {"en": "Scalability", "cn": "可扩展性", "example": "The architecture ensures horizontal scalability as demand grows", "category": "ai-ecosystem"}, {"en": "Availability", "cn": "可用性", "example": "The SLA guarantees 99.9% availability for the inference endpoint", "category": "ai-ecosystem"}, {"en": "prompt", "cn": "提示词", "example": "Write a detailed prompt for the image you want", "category": "chat-tools"}, {"en": "response", "cn": "回复", "example": "The AI response was generated in 2 seconds", "category": "chat-tools"}, {"en": "message", "cn": "消息", "example": "Your message has been sent to the model", "category": "chat-tools"}, {"en": "conversation thread", "cn": "对话线程", "example": "Continue the conversation thread from where you left off", "category": "chat-tools"}, {"en": "chat history", "cn": "聊天历史", "example": "The chat history is preserved for context", "category": "chat-tools"}, {"en": "multi-turn conversation", "cn": "多轮对话", "example": "Multi-turn conversation allows the model to remember context", "category": "chat-tools"}, {"en": "input", "cn": "输入", "example": "Type your input in the text box below", "category": "chat-tools"}, {"en": "submit", "cn": "提交", "example": "Click submit to send your request to the AI", "category": "chat-tools"}, {"en": "send", "cn": "发送", "example": "Press Enter to send your message", "category": "chat-tools"}, {"en": "placeholder", "cn": "占位提示文本（Placeholder）", "example": "The placeholder text says \"Ask me anything...\"", "category": "chat-tools"}, {"en": "auto-save", "cn": "自动保存", "example": "Your draft is auto-saved every 30 seconds", "category": "chat-tools"}, {"en": "character limit", "cn": "字符限制", "example": "You have exceeded the character limit for this field", "category": "chat-tools"}, {"en": "textarea", "cn": "文本输入区", "example": "Resize the textarea to expand your input box", "category": "chat-tools"}, {"en": "model selection", "cn": "模型选择", "example": "Use the model selection dropdown to switch between versions", "category": "chat-tools"}, {"en": "temperature", "cn": "温度参数（控制输出随机性，0-2）", "example": "Lower temperature for more focused and deterministic output", "category": "chat-tools"}, {"en": "system message", "cn": "系统消息", "example": "Configure the system message to set the AI's behavior", "category": "chat-tools"}, {"en": "context window", "cn": "上下文窗口", "example": "The context window holds up to 128K tokens of conversation", "category": "chat-tools"}, {"en": "token limit", "cn": "Token 限制", "example": "You exceeded the token limit, please start a new conversation", "category": "chat-tools"}, {"en": "max tokens", "cn": "最大输出 Token", "example": "Set max tokens to control the length of the response", "category": "chat-tools"}, {"en": "top-p", "cn": "核采样/Top-p（Nucleus Sampling）", "example": "Adjust top-p for nucleus sampling of the output", "category": "chat-tools"}, {"en": "streaming", "cn": "流式输出", "example": "Enable streaming for real-time response generation", "category": "chat-tools"}, {"en": "error message", "cn": "错误消息", "example": "An error message appeared: \"Service temporarily unavailable\"", "category": "chat-tools"}, {"en": "timeout", "cn": "超时", "example": "The request timed out after 30 seconds of waiting", "category": "chat-tools"}, {"en": "server error", "cn": "服务器错误", "example": "A 500 server error occurred, try again later", "category": "chat-tools"}, {"en": "network error", "cn": "网络错误", "example": "Check your connection, a network error was detected", "category": "chat-tools"}, {"en": "unauthorized", "cn": "未授权", "example": "You are unauthorized to access this resource", "category": "chat-tools"}, {"en": "quota exceeded", "cn": "配额超出", "example": "Your quota has been exceeded for the current billing period", "category": "chat-tools"}, {"en": "retry", "cn": "重试", "example": "Click retry to attempt the request again", "category": "chat-tools"}, {"en": "fallback", "cn": "降级/兜底策略（Fallback）", "example": "The system will fallback to a smaller model if the primary is overloaded", "category": "chat-tools"}, {"en": "regenerate", "cn": "重新生成", "example": "Click regenerate to get a different response", "category": "chat-tools"}, {"en": "copy", "cn": "复制", "example": "Copy the response to your clipboard", "category": "chat-tools"}, {"en": "edit", "cn": "编辑", "example": "Edit your previous message to refine the query", "category": "chat-tools"}, {"en": "share", "cn": "分享", "example": "Share this conversation via a public link", "category": "chat-tools"}, {"en": "export", "cn": "导出", "example": "Export the conversation as a text file", "category": "chat-tools"}, {"en": "delete", "cn": "删除", "example": "Delete this conversation from your history", "category": "chat-tools"}, {"en": "pin", "cn": "置顶", "example": "Pin important conversations to the top of your list", "category": "chat-tools"}, {"en": "search", "cn": "搜索", "example": "Search through your conversation history", "category": "chat-tools"}, {"en": "attachment", "cn": "附件", "example": "You can upload images and files as attachments", "category": "chat-tools"}, {"en": "upload", "cn": "上传", "example": "Upload a file for the AI to analyze", "category": "chat-tools"}, {"en": "thumbnail", "cn": "缩略图", "example": "The thumbnail preview shows a summary of the shared chat", "category": "chat-tools"}, {"en": "toggle", "cn": "切换开关", "example": "Toggle dark mode in the settings panel", "category": "chat-tools"}, {"en": "dropdown", "cn": "下拉菜单", "example": "Select a model from the dropdown menu", "category": "chat-tools"}, {"en": "sidebar", "cn": "侧边栏", "example": "The conversation list is in the left sidebar", "category": "chat-tools"}, {"en": "tooltip", "cn": "工具提示", "example": "Hover over the icon to see a tooltip with more information", "category": "chat-tools"}, {"en": "account", "cn": "账户", "example": "Manage your account settings from the profile menu", "category": "chat-tools"}, {"en": "subscription", "cn": "订阅", "example": "Upgrade your subscription for higher usage limits", "category": "chat-tools"}, {"en": "usage stats", "cn": "使用统计", "example": "View your usage stats on the dashboard", "category": "chat-tools"}, {"en": "billing", "cn": "计费", "example": "Billing cycles run from the 1st of each month", "category": "chat-tools"}, {"en": "plan", "cn": "套餐", "example": "The Pro plan includes priority access during peak times", "category": "chat-tools"}, {"en": "team workspace", "cn": "团队工作区", "example": "Invite members to your team workspace for collaboration", "category": "chat-tools"}, {"en": "keyboard shortcut", "cn": "键盘快捷键", "example": "Use Ctrl+Enter as a keyboard shortcut to submit", "category": "chat-tools"}, {"en": "markdown support", "cn": "Markdown 支持", "example": "The chat supports markdown for code blocks and lists", "category": "chat-tools"}, {"en": "code block", "cn": "代码块", "example": "Paste your code in a code block for syntax highlighting", "category": "chat-tools"}, {"en": "syntax highlighting", "cn": "语法高亮", "example": "Enable syntax highlighting for better code readability", "category": "chat-tools"}, {"en": "inline citation", "cn": "内联引用", "example": "The model provides inline citations for factual claims", "category": "chat-tools"}, {"en": "temperature slider", "cn": "温度滑块", "example": "Drag the temperature slider to adjust creativity", "category": "chat-tools"}, {"en": "LLM", "cn": "大语言模型", "example": "LLMs like GPT-4 can generate coherent paragraphs across virtually any topic", "category": "core-ml-terms"}, {"en": "Transformer", "cn": "Transformer 架构", "example": "The Transformer architecture replaced RNNs as the dominant model for sequence tasks", "category": "core-ml-terms"}, {"en": "RNN", "cn": "循环神经网络", "example": "RNNs process sequential data step by step, maintaining a hidden state", "category": "core-ml-terms"}, {"en": "CNN", "cn": "卷积神经网络", "example": "CNNs use convolutional filters to extract spatial features from images", "category": "core-ml-terms"}, {"en": "GAN", "cn": "生成对抗网络", "example": "A GAN pits a generator against a discriminator to produce realistic images", "category": "core-ml-terms"}, {"en": "VAE", "cn": "变分自编码器", "example": "VAEs learn a latent representation by encoding inputs into a distribution", "category": "core-ml-terms"}, {"en": "Diffusion Model", "cn": "扩散模型", "example": "Diffusion models generate images by gradually denoising random noise", "category": "core-ml-terms"}, {"en": "MoE (Mixture of Experts)", "cn": "混合专家模型", "example": "MoE activates only a subset of parameters per token for efficiency", "category": "core-ml-terms"}, {"en": "Encoder-Decoder", "cn": "编码器-解码器", "example": "The encoder maps input to a latent vector, the decoder reconstructs output", "category": "core-ml-terms"}, {"en": "Attention Mechanism", "cn": "注意力机制", "example": "Attention weights let the model focus on relevant parts of the input", "category": "core-ml-terms"}, {"en": "Fine-tuning", "cn": "微调", "example": "Fine-tune a pretrained model on domain data to adapt it to specialized tasks", "category": "core-ml-terms"}, {"en": "RLHF", "cn": "基于人类反馈的强化学习", "example": "RLHF aligns model outputs with human preferences through reward training", "category": "core-ml-terms"}, {"en": "Transfer Learning", "cn": "迁移学习", "example": "Transfer learning reuses features from one model for a different task", "category": "core-ml-terms"}, {"en": "Backpropagation", "cn": "反向传播", "example": "Backpropagation computes gradients by propagating error backward through layers", "category": "core-ml-terms"}, {"en": "SGD", "cn": "随机梯度下降", "example": "SGD updates weights using a random mini-batch of training examples", "category": "core-ml-terms"}, {"en": "Dropout", "cn": "随机失活", "example": "Dropout randomly zeroes out neurons during training to reduce overfitting", "category": "core-ml-terms"}, {"en": "Batch Normalization", "cn": "批归一化（BatchNorm，加速训练收敛）", "example": "Batch normalization stabilizes training by normalizing layer inputs", "category": "core-ml-terms"}, {"en": "Gradient Descent", "cn": "梯度下降", "example": "Gradient descent moves weights in the direction of steepest error decrease", "category": "core-ml-terms"}, {"en": "Early Stopping", "cn": "早停法", "example": "Early stopping halts training when validation performance stops improving", "category": "core-ml-terms"}, {"en": "Supervised Learning", "cn": "监督学习", "example": "Supervised learning maps input-output pairs using labeled data", "category": "core-ml-terms"}, {"en": "Unsupervised Learning", "cn": "无监督学习", "example": "Unsupervised learning discovers patterns in data without labels", "category": "core-ml-terms"}, {"en": "Self-Supervised Learning", "cn": "自监督学习", "example": "Self-supervised learning generates pseudo-labels from the input itself", "category": "core-ml-terms"}, {"en": "Accuracy", "cn": "准确率", "example": "Accuracy measures the proportion of correct predictions among all predictions", "category": "core-ml-terms"}, {"en": "Precision", "cn": "精确率", "example": "Precision measures how many positive predictions were actually correct", "category": "core-ml-terms"}, {"en": "Recall", "cn": "召回率", "example": "Recall measures how many actual positive cases were correctly identified", "category": "core-ml-terms"}, {"en": "F1 Score", "cn": "F1 分数", "example": "F1 is the harmonic mean of precision and recall for imbalanced data", "category": "core-ml-terms"}, {"en": "Perplexity", "cn": "困惑度", "example": "Perplexity quantifies how well a language model predicts text", "category": "core-ml-terms"}, {"en": "BLEU", "cn": "BLEU 分数", "example": "BLEU evaluates translation by comparing n-gram overlap with human references", "category": "core-ml-terms"}, {"en": "ROUGE", "cn": "ROUGE 分数", "example": "ROUGE measures summarization quality by counting overlapping n-grams", "category": "core-ml-terms"}, {"en": "AUC-ROC", "cn": "ROC 曲线下面积", "example": "AUC-ROC measures the model's ability to distinguish classes", "category": "core-ml-terms"}, {"en": "Tokenization", "cn": "分词", "example": "Tokenization splits raw text into tokens the model can process", "category": "core-ml-terms"}, {"en": "Embedding", "cn": "嵌入表示", "example": "Embeddings map discrete tokens into dense continuous vector spaces", "category": "core-ml-terms"}, {"en": "Normalization", "cn": "归一化", "example": "Normalization scales features to a standard range for stable training", "category": "core-ml-terms"}, {"en": "Data Augmentation", "cn": "数据增强", "example": "Data augmentation applies transforms to expand the training set", "category": "core-ml-terms"}, {"en": "Dataset", "cn": "数据集", "example": "The dataset must be representative of the real-world distribution", "category": "core-ml-terms"}, {"en": "Label", "cn": "标签", "example": "Each sample has a ground-truth label indicating its category", "category": "core-ml-terms"}, {"en": "Feature", "cn": "特征", "example": "Feature engineering selects predictive input dimensions", "category": "core-ml-terms"}, {"en": "Pipeline", "cn": "数据处理流水线", "example": "A data pipeline chains preprocessing steps like cleaning and tokenizing", "category": "core-ml-terms"}, {"en": "Inference", "cn": "推理", "example": "Inference is the forward pass where a trained model generates predictions", "category": "core-ml-terms"}, {"en": "Quantization", "cn": "量化", "example": "Quantization reduces weights from FP16 to INT4, shrinking memory by 4x", "category": "core-ml-terms"}, {"en": "Distillation", "cn": "知识蒸馏", "example": "Knowledge distillation trains a small student to mimic a large teacher", "category": "core-ml-terms"}, {"en": "Serving", "cn": "模型服务", "example": "Model serving exposes the model via an API endpoint for predictions", "category": "core-ml-terms"}, {"en": "Containerization", "cn": "容器化", "example": "Containerization packages the model and dependencies into a Docker image", "category": "core-ml-terms"}, {"en": "Pruning", "cn": "模型剪枝", "example": "Pruning removes unimportant weights to speed up inference", "category": "core-ml-terms"}, {"en": "RAG (Retrieval Augmented Generation)", "cn": "检索增强生成", "example": "RAG retrieves documents and feeds them into LLM context", "category": "core-ml-terms"}, {"en": "Agent", "cn": "智能体", "example": "An AI agent autonomously plans subtasks and calls tools toward a goal", "category": "core-ml-terms"}, {"en": "Chain-of-Thought", "cn": "思维链", "example": "Chain-of-thought prompting asks the model to reason step by step", "category": "core-ml-terms"}, {"en": "Multi-modal", "cn": "多模态", "example": "Multi-modal models process text, images, audio, and video simultaneously", "category": "core-ml-terms"}, {"en": "Few-shot Learning", "cn": "少样本学习", "example": "Few-shot learning generalizes from just a few labeled examples", "category": "core-ml-terms"}, {"en": "Zero-shot Learning", "cn": "零样本学习", "example": "Zero-shot classification recognizes categories never trained on", "category": "core-ml-terms"}, {"en": "Prompt Engineering", "cn": "提示工程", "example": "Prompt engineering crafts input instructions to steer model outputs", "category": "core-ml-terms"}, {"en": "code completion", "cn": "代码补全", "example": "AI-powered code completion suggests the next line as you type", "category": "dev-tools"}, {"en": "inline suggestion", "cn": "内联建议", "example": "Accept the inline suggestion with Tab", "category": "dev-tools"}, {"en": "ghost text", "cn": "幽灵文本", "example": "The ghost text shows what Copilot predicts you'll type next", "category": "dev-tools"}, {"en": "accept / reject", "cn": "接受 / 拒绝", "example": "Press Tab to accept the suggestion, or Esc to reject it", "category": "dev-tools"}, {"en": "multi-line suggestion", "cn": "多行建议", "example": "Cursor can generate multi-line suggestions for entire functions", "category": "dev-tools"}, {"en": "chat context", "cn": "对话上下文", "example": "Add the current file to the chat context for more accurate answers", "category": "dev-tools"}, {"en": "agent mode", "cn": "代理模式", "example": "In agent mode, the AI can read files and run terminal commands", "category": "dev-tools"}, {"en": "diff view", "cn": "差异视图", "example": "Review AI-generated changes in the diff view before applying", "category": "dev-tools"}, {"en": "apply / discard", "cn": "应用 / 丢弃", "example": "Apply the edit to your file, or discard it if unsatisfied", "category": "dev-tools"}, {"en": "code review", "cn": "代码审查", "example": "Use AI code review to catch bugs before committing", "category": "dev-tools"}, {"en": "model pull", "cn": "拉取模型", "example": "Run ollama pull llama3 to download the model locally", "category": "dev-tools"}, {"en": "model push", "cn": "推送模型", "example": "Use huggingface-cli push to upload your trained model", "category": "dev-tools"}, {"en": "tokenizer", "cn": "分词器", "example": "The tokenizer converts raw text into input IDs", "category": "dev-tools"}, {"en": "checkpoint", "cn": "检查点", "example": "Load a pretrained checkpoint from the Hub", "category": "dev-tools"}, {"en": "hallucination", "cn": "幻觉", "example": "Hallucination occurs when the model outputs incorrect facts confidently", "category": "dev-tools"}, {"en": "runtime", "cn": "运行时", "example": "Google Colab provides a free GPU runtime for experiments", "category": "dev-tools"}, {"en": "restart runtime", "cn": "重启运行时", "example": "Click restart runtime to clear memory and start fresh", "category": "dev-tools"}, {"en": "accelerator", "cn": "加速器", "example": "Change the accelerator type from None to GPU in Colab settings", "category": "dev-tools"}, {"en": "cell", "cn": "代码单元格", "example": "Press Shift+Enter to execute the current cell", "category": "dev-tools"}, {"en": "notebook", "cn": "Jupyter Notebook（交互式编程环境）", "example": "Export your notebook as a Python script before deployment", "category": "dev-tools"}, {"en": "session", "cn": "会话", "example": "Colab sessions expire after a period of inactivity", "category": "dev-tools"}, {"en": "serve / deployment", "cn": "部署", "example": "Use Ollama's built-in server to serve models via REST API", "category": "dev-tools"}, {"en": "endpoint", "cn": "端点", "example": "Call the inference endpoint with a POST request", "category": "dev-tools"}, {"en": "environment variable", "cn": "环境变量", "example": "Store your API key as an environment variable", "category": "dev-tools"}, {"en": "dependency", "cn": "依赖项", "example": "Install all dependencies from requirements.txt", "category": "dev-tools"}, {"en": "traceback", "cn": "错误回溯", "example": "Read the traceback from bottom to top to find the root cause", "category": "dev-tools"}, {"en": "OOM (out of memory)", "cn": "内存不足", "example": "Reduce batch size to avoid OOM errors", "category": "dev-tools"}, {"en": "warning", "cn": "警告", "example": "Ignore deprecation warnings if your code still runs correctly", "category": "dev-tools"}, {"en": "sanity check", "cn": "健全性检查（Sanity Check）", "example": "Run a quick sanity check to verify the model outputs", "category": "dev-tools"}, {"en": "logits", "cn": "对数概率", "example": "Apply softmax to logits to convert them into probabilities", "category": "dev-tools"}, {"en": "gradient", "cn": "梯度", "example": "Gradients are zero during inference", "category": "dev-tools"}, {"en": "assertion error", "cn": "断言错误", "example": "An assertion error means a condition was false", "category": "dev-tools"}, {"en": "cache miss", "cn": "缓存未命中", "example": "A cache miss means the result must be recomputed", "category": "dev-tools"}, {"en": "negative prompt", "cn": "负面提示", "example": "Use negative prompt to exclude unwanted elements", "category": "media-tools"}, {"en": "seed", "cn": "随机种子", "example": "Use seed 42 for reproducible results", "category": "media-tools"}, {"en": "aspect ratio", "cn": "宽高比", "example": "Set aspect ratio to 16:9 for a widescreen image", "category": "media-tools"}, {"en": "upscale", "cn": "超分辨率重建（AI 放大）", "example": "Upscale the generated image to 4K resolution", "category": "media-tools"}, {"en": "denoising", "cn": "去噪", "example": "Adjust the denoising strength to control image changes", "category": "media-tools"}, {"en": "sampling steps", "cn": "采样步数", "example": "Lower sampling steps for faster generation", "category": "media-tools"}, {"en": "CFG scale", "cn": "提示词引导强度", "example": "Increase CFG scale for closer prompt adherence", "category": "media-tools"}, {"en": "batch size", "cn": "批量大小", "example": "Set batch size to 4 to generate four images at once", "category": "media-tools"}, {"en": "LoRA", "cn": "低秩适应模型", "example": "Apply a LoRA to add a specific art style", "category": "media-tools"}, {"en": "sampler", "cn": "采样器", "example": "Try the DPM++ 2M Karras sampler for faster convergence", "category": "media-tools"}, {"en": "latent space", "cn": "潜空间", "example": "The diffusion process operates in latent space", "category": "media-tools"}, {"en": "inpainting", "cn": "局部重绘", "example": "Use inpainting to replace a specific area of the image", "category": "media-tools"}, {"en": "outpainting", "cn": "扩展绘制", "example": "Outpainting extends the canvas beyond the original boundaries", "category": "media-tools"}, {"en": "img2img", "cn": "图生图", "example": "Use img2img mode to transform an existing image", "category": "media-tools"}, {"en": "resolution", "cn": "分辨率", "example": "Set the resolution to 1024x1024 for square output", "category": "media-tools"}, {"en": "tile", "cn": "平铺", "example": "Enable tile mode for seamless repeating patterns", "category": "media-tools"}, {"en": "weight", "cn": "权重", "example": "Assign higher weight to keywords you want emphasized", "category": "media-tools"}, {"en": "remaster", "cn": "重制", "example": "Use remaster to enhance an older generation", "category": "media-tools"}, {"en": "stylize", "cn": "风格化强度（Stylize 参数）", "example": "Increase stylize for more artistic results", "category": "media-tools"}, {"en": "raw mode", "cn": "Raw模式（关闭自动风格化后处理）", "example": "Switch to raw mode for less automatic enhancement", "category": "media-tools"}, {"en": "chaos", "cn": "多样性/混乱度（Chaos 参数，控制构图差异）", "example": "Set higher chaos for more diverse compositions", "category": "media-tools"}, {"en": "keyframe", "cn": "关键帧", "example": "Insert a keyframe to define the start of animation", "category": "media-tools"}, {"en": "interpolation", "cn": "帧插值（Frame Interpolation）", "example": "Use frame interpolation for smooth slow-motion video", "category": "media-tools"}, {"en": "motion brush", "cn": "运动画笔", "example": "Paint the motion brush to define movement areas", "category": "media-tools"}, {"en": "text-to-video", "cn": "文生视频", "example": "Generate a short clip from your text prompt", "category": "media-tools"}, {"en": "video-to-video", "cn": "视频转视频", "example": "Apply a new style to existing footage", "category": "media-tools"}, {"en": "timeline", "cn": "时间线", "example": "Drag clips onto the timeline to arrange the sequence", "category": "media-tools"}, {"en": "render", "cn": "渲染", "example": "The final render takes about 5 minutes for 1080p", "category": "media-tools"}, {"en": "generation", "cn": "生成", "example": "Each video generation costs one credit", "category": "media-tools"}, {"en": "erase", "cn": "智能擦除/目标移除（Inpainting Erase）", "example": "Use erase tool to remove objects from every frame", "category": "media-tools"}, {"en": "extend", "cn": "画面扩展/外扩生成（Outpainting）", "example": "Extend the video by adding 4 more seconds of content", "category": "media-tools"}, {"en": "fade", "cn": "淡入淡出", "example": "Apply a fade-in effect at the beginning", "category": "media-tools"}, {"en": "transition", "cn": "转场", "example": "Add a smooth transition between two clips", "category": "media-tools"}, {"en": "mask", "cn": "遮罩", "example": "Draw a mask to apply effects only to that area", "category": "media-tools"}, {"en": "voice cloning", "cn": "语音克隆", "example": "Upload a 30-second sample for voice cloning", "category": "media-tools"}, {"en": "text-to-speech", "cn": "文字转语音", "example": "The TTS model generates natural narration", "category": "media-tools"}, {"en": "voice model", "cn": "语音模型", "example": "Switch to a different voice model for tone", "category": "media-tools"}, {"en": "pitch", "cn": "音高", "example": "Adjust pitch to make the voice sound younger or deeper", "category": "media-tools"}, {"en": "speed", "cn": "语速", "example": "Increase speed for faster delivery", "category": "media-tools"}, {"en": "stability", "cn": "生成稳定性（TTS 参数，控制韵律变化）", "example": "Lower stability allows more emotional variation", "category": "media-tools"}, {"en": "clarity", "cn": "语音清晰度（TTS 参数，减少背景噪声）", "example": "Set clarity higher to reduce background artifacts", "category": "media-tools"}, {"en": "style exaggeration", "cn": "风格夸张度", "example": "Increase for more dramatic expression", "category": "media-tools"}, {"en": "custom generation", "cn": "自定义生成", "example": "Use custom generation for lyrics and style", "category": "media-tools"}, {"en": "instrumental", "cn": "伴奏", "example": "Generate an instrumental track without vocals", "category": "media-tools"}, {"en": "lyrics", "cn": "歌词", "example": "Paste your lyrics for the AI to compose a melody", "category": "media-tools"}, {"en": "duration", "cn": "时长", "example": "Set the audio clip duration to 30 seconds", "category": "media-tools"}, {"en": "genre", "cn": "音乐风格", "example": "Choose pop, rock, or lo-fi for your song", "category": "media-tools"}, {"en": "chorus", "cn": "副歌", "example": "The chorus is the most energetic part of the song", "category": "media-tools"}, {"en": "intro", "cn": "前奏", "example": "The intro sets the mood before vocals begin", "category": "media-tools"}, {"en": "outro", "cn": "尾声", "example": "The outro fades out to end the track", "category": "media-tools"}, {"en": "stem", "cn": "音轨分轨", "example": "Export the vocal stem separately from the instrumental", "category": "media-tools"}, {"en": "sound effect", "cn": "音效", "example": "Generate sound effects like footsteps or rain", "category": "media-tools"}, {"en": "whisper", "cn": "气声/Whisper 模式（TTS 语音风格）", "example": "Some voice models support whisper mode", "category": "media-tools"}, {"en": "variation", "cn": "变体", "example": "Generate three variations with different intonations", "category": "media-tools"}, {"en": "iteration", "cn": "迭代次数", "example": "Each iteration refines the result", "category": "media-tools"}, {"en": "queue", "cn": "队列", "example": "Your job has been added to the queue", "category": "media-tools"}, {"en": "progress bar", "cn": "进度条", "example": "The progress bar shows remaining time", "category": "media-tools"}, {"en": "cancel", "cn": "取消", "example": "Cancel the current job to adjust your prompt", "category": "media-tools"}, {"en": "version", "cn": "版本", "example": "Use version 6 for the best photorealism", "category": "media-tools"}, {"en": "preset", "cn": "预设", "example": "Apply a preset with optimized settings", "category": "media-tools"}, {"en": "profile", "cn": "配置文件", "example": "Save your settings as a profile for quick access", "category": "media-tools"}, {"en": "history", "cn": "历史记录", "example": "Browse your generation history to reuse past results", "category": "media-tools"}, {"en": "gallery", "cn": "作品集", "example": "Share your creations in the community gallery", "category": "media-tools"}, {"en": "format", "cn": "格式", "example": "Choose JPEG for smaller file size", "category": "media-tools"}, {"en": "quality", "cn": "质量", "example": "Set quality to 100 for maximum detail", "category": "media-tools"}, {"en": "ratio", "cn": "比例", "example": "The standard ratio for Instagram is 1:1", "category": "media-tools"}, {"en": "dimension", "cn": "尺寸", "example": "Max dimension is 2048 pixels", "category": "media-tools"}, {"en": "fidelity", "cn": "保真度", "example": "Higher fidelity preserves more details", "category": "media-tools"}, {"en": "guidance", "cn": "提示词引导强度（Guidance/CFG Scale）", "example": "Guidance scale determines prompt adherence", "category": "media-tools"}, {"en": "scheduler", "cn": "调度器", "example": "Change scheduler to affect the noise schedule", "category": "media-tools"}, {"en": "snapshot", "cn": "快照", "example": "Take a snapshot of your workflow to save the node layout", "category": "media-tools"}, {"en": "node", "cn": "节点", "example": "Connect the Checkpoint Loader node to KSampler", "category": "media-tools"}, {"en": "workflow", "cn": "工作流", "example": "Share your ComfyUI workflow for reproducibility", "category": "media-tools"}];
+</script>
+<script src="pronunciations.js"></script>
+<script src="js/sm2.js"></script>
+<script src="js/app-enhanced.js"></script>
+<script>
+
+let currentIndex = 0;
+let isFlipped = false;
+let isShuffled = false;
+let knownSet = new Set();
+let currentFilter = 'all';
+let quizMode = false;
+let quizAnswered = false;
+
+// Load custom vocabulary from localStorage
+let customVocab = [];
+let starredSet = new Set();
+let quizQueue = [];
+try {
+  customVocab = JSON.parse(localStorage.getItem('customVocab')) || [];
+  starredSet = new Set(JSON.parse(localStorage.getItem('starredWords')) || []);
+  quizQueue = JSON.parse(localStorage.getItem('quizQueue')) || [];
+} catch(e) { customVocab = []; }
+
+function saveCustomVocab() {
+  localStorage.setItem('customVocab', JSON.stringify(customVocab));
+}
+function saveStarred() {
+  localStorage.setItem('starredWords', JSON.stringify([...starredSet]));
+}
+function saveQuizQueue() {
+  localStorage.setItem('quizQueue', JSON.stringify(quizQueue));
+}
+
+function getAllVocab() {
+  return [...customVocab, ...vocab];
+}
+
+function getFilters() {
+  const builtinFilters = [...new Set(vocab.map(t => t.category))];
+  if (customVocab.length > 0) builtinFilters.push('自定义');
+  if (starredSet.size > 0) builtinFilters.push('星标');
+  return ['all', ...builtinFilters];
+}
+
+function getDisplayList() {
+  let list;
+  if (quizMode && quizQueue.length > 0) {
+    list = getAllVocab().filter(t => quizQueue.includes(t.en));
+  } else if (currentFilter === 'all') {
+    list = getAllVocab();
+  } else if (currentFilter === '自定义') {
+    list = [...customVocab];
+  } else if (currentFilter === '星标') {
+    list = getAllVocab().filter(t => starredSet.has(t.en));
+  } else {
+    list = vocab.filter(t => t.category === currentFilter);
+  }
+  if (isShuffled) {
+    list = [...list];
+    // Fisher-Yates shuffle
+    for (let i = list.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [list[i], list[j]] = [list[j], list[i]];
+    }
+  }
+  return list;
+}
+
+let displayList = getDisplayList();
+
+function render() {
+  if (displayList.length === 0) return;
+  // Stop any ongoing speech when card changes
+  window.speechSynthesis.cancel();
+  if (speakingEl) { speakingEl.classList.remove('speaking'); speakingEl = null; }
+  const term = displayList[currentIndex];
+  document.getElementById('enText').textContent = term.en;
+  const pron = pronunciations[term.en];
+  document.getElementById('pronIpa').innerHTML = pron
+    ? '<span class="speaker-icon">🔊</span>' + pron.ipa
+    : '';
+  document.getElementById('pronSimple').textContent = pron ? pron.simple : '';
+  document.getElementById('cnText').textContent = term.cn;
+  document.getElementById('exampleText').textContent = term.example;
+  document.getElementById('catTag').textContent = term.category;
+  document.getElementById('currentIndex').textContent = currentIndex + 1;
+  document.getElementById('totalCount').textContent = displayList.length;
+
+  // Update progress dots
+  const dotsContainer = document.getElementById('progressDots');
+  dotsContainer.innerHTML = '';
+  const maxDots = Math.min(displayList.length, 50);
+  const step = Math.max(1, Math.floor(displayList.length / maxDots));
+  for (let i = 0; i < displayList.length; i += step) {
+    const dot = document.createElement('span');
+    dot.className = 'dot' + (i === currentIndex ? ' active' : '') + (knownSet.has(displayList[i].en) ? ' known' : '');
+    dot.addEventListener('click', function () {
+      currentIndex = i;
+      render();
+    });
+    dotsContainer.appendChild(dot);
+  }
+
+  // Update buttons (hide nav in quiz mode)
+  if (quizMode) {
+    document.getElementById('prevBtn').style.display = 'none';
+    document.getElementById('nextBtn').style.display = 'none';
+  } else {
+    document.getElementById('prevBtn').style.display = '';
+    document.getElementById('nextBtn').style.display = '';
+    document.getElementById('prevBtn').disabled = currentIndex === 0;
+    document.getElementById('nextBtn').disabled = currentIndex === displayList.length - 1;
+  }
+
+  // Reset flip
+  if (isFlipped) {
+    document.getElementById('card').classList.remove('flipped');
+    isFlipped = false;
+  }
+
+  // Update star button
+  const starBtn = document.getElementById('starBtn');
+  if (starredSet.has(term.en)) {
+    starBtn.classList.add('starred');
+  } else {
+    starBtn.classList.remove('starred');
+  }
+
+  // Show card actions only for custom words
+  const cardActions = document.getElementById('cardActions');
+  cardActions.style.display = term.category === '自定义' ? 'flex' : 'none';
+
+  // Quiz mode UI
+  document.getElementById('quizAnswers').classList.toggle('show', quizMode && isFlipped && !quizAnswered);
+  document.getElementById('quizProgress').textContent = quizMode && quizQueue.length > 0
+    ? '📝 待复习: ' + quizQueue.length + ' 词'
+    : '';
+
+  // Update stats
+  updateStatsDisplay();
+
+  // Update category label
+  const catMap = { 'all': '全部', 'chat-tools': '对话工具', 'dev-tools': '开发工具', 'media-tools': '媒体工具', 'core-ml-terms': 'AI/ML 核心', 'ai-ecosystem': 'AI 生态', '自定义': '自定义', '星标': '⭐ 星标' };
+  document.getElementById('categoryLabel').textContent = catMap[currentFilter] || currentFilter;
+}
+
+function flipCard() {
+  document.getElementById('card').classList.toggle('flipped');
+  isFlipped = !isFlipped;
+  if (quizMode && isFlipped) {
+    quizAnswered = false;
+    document.getElementById('quizAnswers').classList.add('show');
+  }
+  if (quizMode && !isFlipped) {
+    document.getElementById('quizAnswers').classList.remove('show');
+  }
+}
+
+// ---- Quiz Mode ----
+function toggleQuiz() {
+  quizMode = !quizMode;
+  document.getElementById('quizBtn').classList.toggle('active', quizMode);
+  document.getElementById('quizAnswers').classList.remove('show');
+  if (quizMode) {
+    if (quizQueue.length === 0) {
+      quizQueue = getAllVocab().filter(t => !knownSet.has(t.en)).map(t => t.en);
+      saveQuizQueue();
+    }
+    currentFilter = 'all';
+  }
+  currentIndex = 0;
+  displayList = getDisplayList();
+  render();
+}
+
+function quizAnswer(correct) {
+  quizAnswered = true;
+  document.getElementById('quizAnswers').classList.remove('show');
+  const term = displayList[currentIndex];
+  // Update stats
+  updateStats(correct);
+  if (correct) {
+    knownSet.add(term.en);
+    quizQueue = quizQueue.filter(w => w !== term.en);
+  } else {
+    // Move to end of queue
+    quizQueue = quizQueue.filter(w => w !== term.en);
+    quizQueue.push(term.en);
+  }
+  saveQuizQueue();
+  // Move to next card or end quiz
+  if (quizQueue.length === 0) {
+    alert('🎉 太棒了！复习队列已清空！');
+    toggleQuiz();
+    return;
+  }
+  currentIndex = 0;
+  displayList = getDisplayList();
+  render();
+}
+
+// ---- Star / Bookmark ----
+function toggleStar(event) {
+  event.stopPropagation();
+  const term = displayList[currentIndex];
+  if (starredSet.has(term.en)) {
+    starredSet.delete(term.en);
+  } else {
+    starredSet.add(term.en);
+  }
+  saveStarred();
+  document.getElementById('starBtn').classList.toggle('starred', starredSet.has(term.en));
+}
+
+// ---- Stats ----
+function loadStats() {
+  try {
+    return JSON.parse(localStorage.getItem('studyStats')) || { date: '', today: 0, mastered: 0, streak: 0 };
+  } catch(e) { return { date: '', today: 0, mastered: 0, streak: 0 }; }
+}
+function saveStats(s) {
+  localStorage.setItem('studyStats', JSON.stringify(s));
+}
+function updateStats(correct) {
+  const today = new Date().toISOString().slice(0, 10);
+  const s = loadStats();
+  if (s.date !== today) {
+    s.streak = (s.date && dateDiff(s.date, today) === 1) ? s.streak + 1 : 1;
+    s.date = today;
+    s.today = 0;
+  }
+  s.today++;
+  if (correct) s.mastered++;
+  saveStats(s);
+}
+function dateDiff(d1, d2) {
+  return Math.round((new Date(d2) - new Date(d1)) / 86400000);
+}
+function updateStatsDisplay() {
+  const s = loadStats();
+  const today = new Date().toISOString().slice(0, 10);
+  if (s.date !== today) { s.today = 0; if (s.date && dateDiff(s.date, today) > 1) s.streak = 0; }
+  document.getElementById('statStreak').textContent = s.streak;
+  document.getElementById('statToday').textContent = s.today;
+  document.getElementById('statMastered').textContent = knownSet.size;
+}
+
+// ---- Batch Add ----
+let batchMode = false;
+function toggleBatchMode() {
+  batchMode = !batchMode;
+  document.getElementById('batchInput').classList.toggle('show', batchMode);
+  document.getElementById('addWordInput').style.display = batchMode ? 'none' : '';
+  document.getElementById('btnAddSubmit').textContent = batchMode ? '批量翻译并添加' : '翻译并添加';
+}
+
+// addWord with batch/single support
+async function addWord() {
+  if (batchMode) {
+    await batchAddWords();
+    return;
+  }
+  await addSingleWord();
+}
+
+async function addSingleWord(overrideWord) {
+  const input = document.getElementById('addWordInput');
+  const statusEl = document.getElementById('addStatus');
+  const btn = document.getElementById('btnAddSubmit');
+  const word = (overrideWord || input.value).trim();
+
+  if (!word) return;
+
+  const allWords = getAllVocab();
+  if (allWords.some(t => t.en.toLowerCase() === word.toLowerCase())) {
+    statusEl.textContent = '该单词已存在: ' + word;
+    statusEl.className = 'add-status error';
+    return;
+  }
+
+  btn.disabled = true;
+  statusEl.textContent = '正在翻译: ' + word + '...';
+  statusEl.className = 'add-status loading';
+
+  try {
+    const [translation, example] = await Promise.all([translateWord(word), generateExample(word)]);
+    customVocab.unshift({ en: word, cn: translation, example: example, category: '自定义' });
+    saveCustomVocab();
+    currentFilter = 'all';
+    currentIndex = 0;
+    displayList = getDisplayList();
+    render();
+    input.value = '';
+    statusEl.textContent = '✓ ' + word + ' → ' + translation;
+    statusEl.className = 'add-status success';
+  } catch (err) {
+    statusEl.textContent = '翻译失败，请检查网络';
+    statusEl.className = 'add-status error';
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function batchAddWords() {
+  const textarea = document.getElementById('batchInput');
+  const statusEl = document.getElementById('addStatus');
+  const btn = document.getElementById('btnAddSubmit');
+  const words = textarea.value.split(/[\n,;]+/).map(w => w.trim()).filter(Boolean);
+  if (words.length === 0) {
+    statusEl.textContent = '请输入至少一个单词';
+    statusEl.className = 'add-status error';
+    return;
+  }
+  btn.disabled = true;
+  let added = 0, skipped = 0, failed = 0;
+  const allWords = getAllVocab();
+  for (let i = 0; i < words.length; i++) {
+    const w = words[i];
+    statusEl.textContent = '翻译中: ' + w + ' (' + (i+1) + '/' + words.length + ')';
+    statusEl.className = 'add-status loading';
+    if (allWords.some(t => t.en.toLowerCase() === w.toLowerCase())) {
+      skipped++; continue;
+    }
+    try {
+      const [translation, example] = await Promise.all([translateWord(w), generateExample(w)]);
+      customVocab.unshift({ en: w, cn: translation, example: example, category: '自定义' });
+      added++;
+    } catch(e) { failed++; }
+  }
+  saveCustomVocab();
+  currentFilter = 'all'; currentIndex = 0;
+  displayList = getDisplayList(); render();
+  textarea.value = '';
+  statusEl.textContent = '✓ 添加 ' + added + ' 词' + (skipped ? ', 跳过 ' + skipped + ' 词(已存在)' : '') + (failed ? ', 失败 ' + failed + ' 词' : '');
+  statusEl.className = added > 0 ? 'add-status success' : 'add-status error';
+  btn.disabled = false;
+}
+
+// Auto example generation
+function generateExample(word) {
+  // Generate a simple, reliable example sentence
+  const templates = [
+    'The word "' + word + '" is commonly used in technical contexts.',
+    '"' + word + '" is an important term in this field.',
+    'Understanding "' + word + '" is essential for learners.',
+    'You will often encounter "' + word + '" in academic papers.',
+    'Let me explain what "' + word + '" means with an example.',
+  ];
+  return templates[Math.floor(Math.random() * templates.length)];
+}
+
+// ---- Edit / Delete Custom Words ----
+let editTarget = -1;
+function editWord(event) {
+  event.stopPropagation();
+  editTarget = currentIndex;
+  const term = displayList[currentIndex];
+  document.getElementById('editEn').value = term.en;
+  document.getElementById('editCn').value = term.cn;
+  document.getElementById('editIndex').value = customVocab.findIndex(t => t.en === term.en);
+  document.getElementById('editModal').classList.add('show');
+}
+function closeModal() {
+  document.getElementById('editModal').classList.remove('show');
+  editTarget = -1;
+}
+function saveEdit() {
+  const idx = parseInt(document.getElementById('editIndex').value);
+  if (idx >= 0 && idx < customVocab.length) {
+    customVocab[idx].en = document.getElementById('editEn').value.trim();
+    customVocab[idx].cn = document.getElementById('editCn').value.trim();
+    saveCustomVocab();
+  }
+  closeModal();
+  displayList = getDisplayList();
+  render();
+}
+function confirmDeleteWord() {
+  if (!confirm('确定删除这个单词吗？')) return;
+  const idx = parseInt(document.getElementById('editIndex').value);
+  if (idx >= 0 && idx < customVocab.length) {
+    customVocab.splice(idx, 1);
+    saveCustomVocab();
+  }
+  closeModal();
+  if (currentIndex >= displayList.length) currentIndex = Math.max(0, displayList.length - 1);
+  displayList = getDisplayList();
+  render();
+}
+function deleteWord(event) {
+  event.stopPropagation();
+  editWord(event);
+  confirmDeleteWord();
+}
+
+// TTS pronunciation
+let speakingEl = null;
+function speakWord(event) {
+  event.stopPropagation();
+  const term = displayList[currentIndex];
+  const ipaEl = document.getElementById('pronIpa');
+
+  // Cancel any ongoing speech
+  window.speechSynthesis.cancel();
+
+  // Remove speaking class from previous element
+  if (speakingEl) speakingEl.classList.remove('speaking');
+
+  const utterance = new SpeechSynthesisUtterance(term.en);
+  utterance.lang = 'en-US';
+  utterance.rate = 0.9;
+
+  // Visual feedback while speaking
+  ipaEl.classList.add('speaking');
+  speakingEl = ipaEl;
+
+  utterance.onend = () => {
+    ipaEl.classList.remove('speaking');
+    speakingEl = null;
+  };
+  utterance.onerror = () => {
+    ipaEl.classList.remove('speaking');
+    speakingEl = null;
+  };
+
+  window.speechSynthesis.speak(utterance);
+}
+
+function nextCard() {
+  if (currentIndex < displayList.length - 1) {
+    currentIndex++;
+    render();
+  }
+}
+
+function prevCard() {
+  if (currentIndex > 0) {
+    currentIndex--;
+    render();
+  }
+}
+
+function toggleShuffle() {
+  isShuffled = !isShuffled;
+  document.getElementById('shuffleBtn').classList.toggle('active');
+  currentIndex = 0;
+  displayList = getDisplayList();
+  render();
+}
+
+function toggleKnown() {
+  const term = displayList[currentIndex];
+  if (knownSet.has(term.en)) {
+    knownSet.delete(term.en);
+  } else {
+    knownSet.add(term.en);
+  }
+  document.getElementById('knownBtn').classList.toggle('active');
+  render();
+}
+
+function cycleFilter() {
+  const filters = getFilters();
+  const idx = filters.indexOf(currentFilter);
+  currentFilter = filters[(idx + 1) % filters.length];
+  currentIndex = 0;
+  displayList = getDisplayList();
+  render();
+}
+
+// Add-word form
+function toggleAddForm() {
+  const form = document.getElementById('addForm');
+  const input = document.getElementById('addWordInput');
+  form.classList.toggle('show');
+  if (form.classList.contains('show')) {
+    input.focus();
+  } else {
+    input.value = '';
+    document.getElementById('batchInput').value = '';
+    if (batchMode) toggleBatchMode();
+    document.getElementById('addStatus').textContent = '';
+    document.getElementById('addStatus').className = 'add-status';
+  }
+}
+
+async function translateWord(word) {
+  // Use MyMemory translation API (free, no key needed)
+  const url = 'https://api.mymemory.translated.net/get?q=' + encodeURIComponent(word) + '&langpair=en|zh';
+  const resp = await fetch(url);
+  const data = await resp.json();
+  if (data.responseData && data.responseData.translatedText) {
+    return data.responseData.translatedText;
+  }
+  throw new Error('Translation failed');
+}
+
+// Enter key in add-word input
+document.getElementById('addWordInput').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') addWord();
+});
+
+// Keyboard navigation (skip when typing in input fields)
+document.addEventListener('keydown', (e) => {
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+  if (e.key === 'ArrowLeft' || e.key === 'a') prevCard();
+  if (e.key === 'ArrowRight' || e.key === 'd') nextCard();
+  if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); flipCard(); }
+});
+
+// Touch swipe support
+let touchStartX = 0;
+let touchEndX = 0;
+document.getElementById('card').addEventListener('touchstart', (e) => {
+  touchStartX = e.changedTouches[0].screenX;
+});
+document.getElementById('card').addEventListener('touchend', (e) => {
+  touchEndX = e.changedTouches[0].screenX;
+  const diff = touchStartX - touchEndX;
+  if (Math.abs(diff) > 50) {
+    if (diff > 0) nextCard();
+    else prevCard();
+  }
+});
+
+// Theme management
+function getTheme() {
+  return localStorage.getItem('theme') || 'system';
+}
+
+function setTheme(theme) {
+  localStorage.setItem('theme', theme);
+  const btn = document.getElementById('themeBtn');
+  const icons = { light: '☀️', dark: '🌙', system: '🖥️' };
+  const labels = { light: '浅色', dark: '深色', system: '跟随系统' };
+  btn.textContent = icons[theme] + ' ' + labels[theme];
+
+  if (theme === 'system') {
+    document.documentElement.removeAttribute('data-theme');
+  } else {
+    document.documentElement.setAttribute('data-theme', theme);
+  }
+}
+
+function cycleTheme() {
+  const themes = ['light', 'dark', 'system'];
+  const current = getTheme();
+  const next = themes[(themes.indexOf(current) + 1) % themes.length];
+  setTheme(next);
+}
+
+// Listen for system theme changes
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+  if (getTheme() === 'system') {
+    setTheme('system');
+  }
+});
+
+// Init
+setTheme(getTheme());
+updateStatsDisplay();
+render();
+
+// Ensure nav buttons work on Android (addListener fallback for onclick)
+['prevBtn','nextBtn'].forEach(function(id) {
+  document.getElementById(id).addEventListener('click', function() {
+    if (id === 'prevBtn') prevCard();
+    else nextCard();
+  });
+});
+</script>
+<script>
+// Register Service Worker for PWA offline support
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js')
+      .then((reg) => console.log('[PWA] Service Worker registered:', reg.scope))
+      .catch((err) => console.log('[PWA] Service Worker registration failed:', err));
+  });
+}
+</script>
+<!-- Edit Modal -->
+<div class="modal-overlay" id="editModal">
+  <div class="modal">
+    <h3>编辑单词</h3>
+    <label>英语</label>
+    <input type="text" id="editEn">
+    <label>中文翻译</label>
+    <input type="text" id="editCn">
+    <input type="hidden" id="editIndex">
+    <div class="modal-buttons">
+      <button class="modal-btn-delete" onclick="confirmDeleteWord()">🗑 删除</button>
+      <button class="modal-btn-cancel" onclick="closeModal()">取消</button>
+      <button class="modal-btn-save" onclick="saveEdit()">💾 保存</button>
+    </div>
+  </div>
+</div>
+</body>
+</html>
