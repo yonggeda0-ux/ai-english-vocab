@@ -1,5 +1,5 @@
 // Service Worker for AI英语词卡 - Cache-first strategy
-const CACHE_NAME = 'ai-english-cards-v3';
+const CACHE_NAME = 'ai-english-cards-v4';
 
 // Resources to pre-cache on install
 const PRE_CACHE_URLS = [
