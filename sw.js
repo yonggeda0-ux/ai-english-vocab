@@ -1,5 +1,5 @@
 // Service Worker for AI英语词卡 - Cache-first strategy
-const CACHE_NAME = 'ai-english-cards-v5';
+const CACHE_NAME = 'ai-english-cards-v7';
 
 // Resources to pre-cache on install
 const PRE_CACHE_URLS = [
@@ -12,7 +12,8 @@ const PRE_CACHE_URLS = [
   './lib/streak.js',
   './lib/contexts.js',
   './lib/mining.js',
-  './lib/settings.js'
+  './lib/settings.js',
+  './lib/concept.js'
 ];
 
 // Install: pre-cache static assets

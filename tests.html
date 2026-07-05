@@ -184,6 +184,31 @@
     record('7m. Concept.suggest substring matches "fine-tuning approach" -> fine-tuning', !!(c4 && c4.name === 'Fine-tuning' && c4.primaryUrl === 'https://arxiv.org/abs/1411.1792'));
     record('7n. Concept.suggest handles empty input', w.Concept.suggest('') === null && w.Concept.suggest(null) === null);
     record('7o. Concept.list returns >=20 entries', w.Concept.list().length >= 20);
+    const cP1 = w.Concept.suggest('MoE');
+    record('7p. Concept.suggest maps MoE to Shazeer 2017', !!(cP1 && cP1.primaryUrl === 'https://arxiv.org/abs/1701.06538' && cP1.primaryAuthors === 'Shazeer et al.'));
+    const cP2 = w.Concept.suggest('knowledge distillation');
+    record('7q. Concept.suggest resolves knowledge distillation alias to Hinton 2015', !!(cP2 && cP2.primaryUrl === 'https://arxiv.org/abs/1503.02531'));
+    const cP3 = w.Concept.suggest('in-context learning');
+    record('7r. Concept.suggest resolves in-context learning alias to Brown 2020 GPT-3', !!(cP3 && cP3.primaryUrl === 'https://arxiv.org/abs/2005.14165'));
+    const cP4 = w.Concept.suggest('FAISS');
+    record('7s. Concept.suggest resolves FAISS alias to Johnson 2017 FAISS paper', !!(cP4 && cP4.primaryUrl === 'https://arxiv.org/abs/1702.08734'));
+    record('7t. Concept.list now has >=50 entries', w.Concept.list().length >= 50);
+    // Additional concept coverage (Plan B batches 2-5)
+    const cP5 = w.Concept.suggest('alignment');
+    record('7u. Concept.suggest maps alignment to Concrete Problems in AI Safety (Amodei 2016)', !!(cP5 && cP5.primaryUrl === 'https://arxiv.org/abs/1606.06565'));
+    const cP6 = w.Concept.suggest('top-p');
+    record('7v. Concept.suggest maps top-p to nucleus sampling paper (Holtzman 2020)', !!(cP6 && cP6.primaryUrl === 'https://arxiv.org/abs/1904.09751'));
+    const cP7 = w.Concept.suggest('denoising');
+    record('7w. Concept.suggest maps denoising to DDPM paper (Ho 2020)', !!(cP7 && cP7.primaryUrl === 'https://arxiv.org/abs/2006.11239'));
+    const cP8 = w.Concept.suggest('CI/CD pipeline');
+    record('7x. Concept.suggest substring-matches "CI/CD pipeline" -> pipeline (Sculley 2015)', !!(cP8 && cP8.primaryUrl === '' && cP8.name === 'ML Pipeline'));
+    const cP9 = w.Concept.suggest('SDK (Software Development Kit)');
+    record('7y. Concept.suggest substring-matches SDK -> sdk concept', !!(cP9 && cP9.name === 'SDK (Software Development Kit)'));
+    const cP10 = w.Concept.suggest('OOM (out of memory)');
+    record('7z. Concept.suggest substring-matches OOM -> out of memory', !!(cP10 && cP10.name === 'Out of Memory'));
+    const cP11 = w.Concept.suggest('streaming');
+    record('7aa. Concept.suggest maps streaming -> Streaming concept', !!(cP11 && cP11.name === 'Streaming'));
+    record('7ab. Concept.list has >=100 entries (Plan B expanded)', w.Concept.list().length >= 100);
   } catch (e) {
     record('7i. Concept.suggest maps Transformer to Vaswani 2017', false, 'error: ' + e.message);
   }
