@@ -743,6 +743,8 @@
   .mining-meta a { color: var(--accent); text-decoration: none; font-weight: 600; }
   .arxiv-badge { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 999px; background: #b31b1b; color: #fff !important; font-weight: 600; margin-left: 8px; text-decoration: none; letter-spacing: 0; }
   .arxiv-badge:hover { opacity: 0.85; }
+  .ctx-form-hint { display: none; font-size: 12px; color: var(--text-secondary); margin-bottom: 10px; padding: 8px 10px; background: var(--accent-light); border-radius: 6px; align-items: center; gap: 6px; }
+  .ctx-form-hint.show { display: flex; }
   .mining-matches { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
   .mining-chip { background: var(--accent-light); color: var(--accent); border-radius: 999px; padding: 3px 10px; font-size: 12px; cursor: pointer; border: 1px solid transparent; }
   .mining-chip.active { background: var(--accent); color: white; }
@@ -903,9 +905,10 @@ const vocab = [{"en": "API endpoint", "cn": "API 端点", "example": "Make a GET
 <script src="lib/minimax.js"></script>
 <script src="lib/streak.js"></script>
 <script src="lib/contexts.js"></script>
-<script src="lib/mining.js"></script>
-<script src="lib/settings.js"></script>
-<script src="js/sm2.js"></script>
+  <script src="lib/mining.js"></script>
+  <script src="lib/settings.js"></script>
+  <script src="lib/concept.js"></script>
+  <script src="js/sm2.js"></script>
 <script src="js/app-enhanced.js"></script>
 <script>
 
@@ -1552,9 +1555,10 @@ if ('serviceWorker' in navigator) {
     <div class="mining-meta" id="miningMeta"></div>
     <div class="mining-matches" id="miningMatches"></div>
     <div class="mining-detail" id="miningDetail"></div>
-    <div class="mining-context-form" id="miningContextForm">
-      <div class="form-row">
-        <label>Source title</label>
+      <div class="mining-context-form" id="miningContextForm">
+        <div class="ctx-form-hint" id="ctxFormHint"></div>
+        <div class="form-row">
+          <label>Source title</label>
         <input type="text" id="ctxFormTitle" placeholder="如：Attention Is All You Need">
       </div>
       <div class="form-row">
@@ -1599,6 +1603,7 @@ if ('serviceWorker' in navigator) {
 <div class="modal-overlay" id="contextModal">
   <div class="modal">
     <h3 id="contextModalTitle">添加上下文</h3>
+    <div class="ctx-form-hint" id="ctxModalHint"></div>
     <label>Source title</label>
     <input type="text" id="ctxModalTitle">
     <label>URL (可选)</label>
@@ -1855,14 +1860,35 @@ window.__upgradeWired = true;
     if (!modal) return;
     document.getElementById("contextModalTitle").textContent = ctx ? "编辑上下文" : "添加上下文";
     document.getElementById("ctxModalId").value = ctx ? (ctx.id || "") : "";
-    document.getElementById("ctxModalTitle").value = ctx ? (ctx.title || "") : "";
-    document.getElementById("ctxModalUrl").value = ctx ? (ctx.url || "") : "";
+    var hasTitle = ctx && ctx.title;
+    var hasUrl = ctx && ctx.url;
+    document.getElementById("ctxModalTitle").value = hasTitle ? ctx.title : "";
+    document.getElementById("ctxModalUrl").value = hasUrl ? ctx.url : "";
     document.getElementById("ctxModalType").value = ctx ? (ctx.type || "other") : "paper";
     document.getElementById("ctxModalSnippet").value = ctx ? (ctx.snippet || "") : "";
     document.getElementById("ctxModalNote").value = ctx ? (ctx.note || "") : "";
     modal._currentWord = word || (ctx && ctx._wordEn) || null;
     modal._isEdit = !!ctx;
     modal.classList.add("show");
+    // For new contexts, look up a canonical paper from the concept database.
+    var hint = document.getElementById("ctxModalHint");
+    if (!ctx && word && window.Concept && typeof Concept.suggest === "function") {
+      var concept = Concept.suggest(word.en);
+      if (concept && concept.primaryUrl) {
+        if (!hasTitle) document.getElementById("ctxModalTitle").value = concept.primaryTitle || "";
+        if (!hasUrl) document.getElementById("ctxModalUrl").value = concept.primaryUrl;
+        document.getElementById("ctxModalType").value = "paper";
+        if (hint) {
+          hint.innerHTML = '💡 已关联概念：<strong>' + concept.name + '</strong>' + (concept.primaryAuthors ? (' — ' + concept.primaryAuthors + (concept.primaryYear ? ', ' + concept.primaryYear : '')) : '');
+          hint.classList.add("show");
+        }
+        return;
+      }
+    }
+    if (hint) {
+      hint.innerHTML = "";
+      hint.classList.remove("show");
+    }
   }
   function closeContextModal() {
     var modal = document.getElementById("contextModal");
@@ -1884,6 +1910,11 @@ window.__upgradeWired = true;
         snippet: document.getElementById("ctxModalSnippet").value.trim(),
         note: document.getElementById("ctxModalNote").value.trim()
       };
+      // If URL is arXiv, capture the id for the canonical badge.
+      if (payload.url && window.Mining && typeof Mining.extractArxiv === "function") {
+        var parsed2 = Mining.extractArxiv(payload.url);
+        if (parsed2 && parsed2.id) payload.arxiv_id = parsed2.id;
+      }
       if (id) { Contexts.update(w.en, id, payload); }
       else { Contexts.add(w.en, payload); }
       closeContextModal();
@@ -1974,10 +2005,32 @@ window.__upgradeWired = true;
     if (!form) return;
     form.classList.add("show");
     document.getElementById("ctxFormTitle").value = "";
-    var arxiv = form._arxiv;
-    document.getElementById("ctxFormUrl").value = arxiv ? arxiv.url : "";
     document.getElementById("ctxFormType").value = "paper";
     document.getElementById("ctxFormNote").value = "";
+    var arxiv = form._arxiv;
+    var concept = (window.Concept && typeof Concept.suggest === "function") ? Concept.suggest(hit.word.en) : null;
+    if (concept && concept.primaryUrl) {
+      document.getElementById("ctxFormTitle").value = concept.primaryTitle || "";
+      document.getElementById("ctxFormUrl").value = concept.primaryUrl;
+      document.getElementById("ctxFormType").value = "paper";
+    } else if (arxiv) {
+      document.getElementById("ctxFormUrl").value = arxiv.url;
+    } else {
+      document.getElementById("ctxFormUrl").value = "";
+    }
+    var hint = document.getElementById("ctxFormHint");
+    if (hint) {
+      if (concept && concept.primaryUrl) {
+        hint.innerHTML = '💡 已关联概念：<strong>' + (concept.name || hit.word.en) + '</strong>' + (concept.primaryAuthors ? (' — ' + concept.primaryAuthors + (concept.primaryYear ? ', ' + concept.primaryYear : '')) : '');
+        hint.classList.add("show");
+      } else if (arxiv) {
+        hint.innerHTML = '📄 已自动填入 arXiv: <a href="' + arxiv.url + '" target="_blank" rel="noopener">' + arxiv.id + (arxiv.version || '') + '</a>';
+        hint.classList.add("show");
+      } else {
+        hint.innerHTML = "";
+        hint.classList.remove("show");
+      }
+    }
     form._pendingHit = hit;
   }
   function bindMining() {
@@ -2003,8 +2056,12 @@ window.__upgradeWired = true;
         note: document.getElementById("ctxFormNote").value.trim(),
         snippet: hit.snippet || ""
       };
-      var arxiv = form._arxiv;
-      if (arxiv && arxiv.id) payload.arxiv_id = arxiv.id;
+      // Extract arxiv_id from URL (covers both arXiv-from-source and concept-prefill cases).
+      var filledUrl = payload.url;
+      if (filledUrl && window.Mining && typeof Mining.extractArxiv === "function") {
+        var parsed = Mining.extractArxiv(filledUrl);
+        if (parsed && parsed.id) payload.arxiv_id = parsed.id;
+      }
       Contexts.add(hit.word.en, payload);
       if (window.Settings && Settings.toast) Settings.toast("已保存：" + hit.word.en, "success");
       form.classList.remove("show");

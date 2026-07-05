@@ -171,6 +171,23 @@
     record('7d. Mining.extractArxiv detects abs URL', false, 'error: ' + e.message);
   }
 
+  // [7i] Concept.suggest — canonical concept database
+  try {
+    const c1 = w.Concept.suggest('Transformer');
+    record('7i. Concept.suggest maps Transformer to Vaswani 2017', !!(c1 && c1.primaryUrl === 'https://arxiv.org/abs/1706.03762' && c1.primaryAuthors === 'Vaswani et al.'));
+    const c2 = w.Concept.suggest('attention mechanism');
+    record('7j. Concept.suggest resolves alias attention mechanism', !!(c2 && c2.primaryUrl === 'https://arxiv.org/abs/1409.0473'));
+    const c3 = w.Concept.suggest('RLHF');
+    record('7k. Concept.suggest handles uppercase RLHF', !!(c3 && c3.papers.length >= 2 && c3.primaryUrl === 'https://arxiv.org/abs/1706.03741'));
+    record('7l. Concept.suggest returns null for non-AI term', w.Concept.suggest('serendipity') === null);
+    const c4 = w.Concept.suggest('fine-tuning approach');
+    record('7m. Concept.suggest substring matches "fine-tuning approach" -> fine-tuning', !!(c4 && c4.name === 'Fine-tuning' && c4.primaryUrl === 'https://arxiv.org/abs/1411.1792'));
+    record('7n. Concept.suggest handles empty input', w.Concept.suggest('') === null && w.Concept.suggest(null) === null);
+    record('7o. Concept.list returns >=20 entries', w.Concept.list().length >= 20);
+  } catch (e) {
+    record('7i. Concept.suggest maps Transformer to Vaswani 2017', false, 'error: ' + e.message);
+  }
+
   // [8] Context modal
   record('8. contextModal present', !!d.getElementById('contextModal'));
 
