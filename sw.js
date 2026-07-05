@@ -1,11 +1,18 @@
 // Service Worker for AI英语词卡 - Cache-first strategy
-const CACHE_NAME = 'ai-english-cards-v1';
+const CACHE_NAME = 'ai-english-cards-v3';
 
 // Resources to pre-cache on install
 const PRE_CACHE_URLS = [
   './ai-english-cards.html',
   './pronunciations.js',
-  './manifest.json'
+  './manifest.json',
+  './vocab-data.js',
+  './lib/storage.js',
+  './lib/minimax.js',
+  './lib/streak.js',
+  './lib/contexts.js',
+  './lib/mining.js',
+  './lib/settings.js'
 ];
 
 // Install: pre-cache static assets
@@ -42,6 +49,11 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   const url = new URL(request.url);
+
+  // Never cache API requests - always network pass-through
+  if (url.hostname === 'api.minimaxi.com' || url.hostname === 'api.mymemory.translated.net') {
+    return;
+  }
 
   // Only cache same-origin requests and our specific resources
   const isCacheable =
