@@ -1,5 +1,7 @@
-// Service Worker for AI英语词卡 - Cache-first strategy
-const CACHE_NAME = 'ai-english-cards-v7';
+// Service Worker for AI英语词卡 - Network-first strategy (dev-friendly)
+// Caches serve as offline fallback only. Always try network first so dev edits
+// show up on next page load.
+const CACHE_NAME = 'ai-english-cards-v9';
 
 // Resources to pre-cache on install
 const PRE_CACHE_URLS = [
@@ -46,17 +48,19 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
-// Fetch: cache-first strategy
+// Fetch: network-first strategy (dev-friendly).
+// Try the network first so fresh edits show up immediately. If network fails
+// (offline / flaky), fall back to the cache so the app still loads.
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   const url = new URL(request.url);
 
-  // Never cache API requests - always network pass-through
+  // Never cache API requests — always network pass-through.
   if (url.hostname === 'api.minimaxi.com' || url.hostname === 'api.mymemory.translated.net') {
     return;
   }
 
-  // Only cache same-origin requests and our specific resources
+  // Only handle same-origin requests and known resource extensions.
   const isCacheable =
     url.origin === self.location.origin &&
     (url.pathname.endsWith('.html') ||
@@ -73,35 +77,37 @@ self.addEventListener('fetch', (event) => {
      url.pathname.includes('/js/'));
 
   if (!isCacheable) {
-    // For external APIs (like MyMemory translation), just pass through
+    // External APIs / unknown schemes — just pass through.
     return;
   }
 
   event.respondWith(
-    caches.match(request).then((cachedResponse) => {
-      if (cachedResponse) {
-        // Return cached response immediately
-        return cachedResponse;
-      }
-
-      // Not in cache: fetch from network and cache the response
-      return fetch(request).then((networkResponse) => {
-        // Only cache valid responses
-        if (!networkResponse || networkResponse.status !== 200 || networkResponse.type !== 'basic') {
-          return networkResponse;
+    fetch(request)
+      .then((networkResponse) => {
+        // Only cache valid basic responses (skip opaque / errored).
+        if (
+          networkResponse &&
+          networkResponse.status === 200 &&
+          networkResponse.type === 'basic'
+        ) {
+          const responseToCache = networkResponse.clone();
+          caches.open(CACHE_NAME).then((cache) => {
+            cache.put(request, responseToCache);
+          });
         }
-
-        // Clone the response (it can only be consumed once)
-        const responseToCache = networkResponse.clone();
-        caches.open(CACHE_NAME).then((cache) => {
-          cache.put(request, responseToCache);
-        });
-
         return networkResponse;
-      }).catch(() => {
-        // Network failed and not in cache — could return an offline fallback here
-        console.log('[SW] Fetch failed, no cache match:', request.url);
-      });
-    })
+      })
+      .catch(() => {
+        // Network failed — try the cache as offline fallback.
+        return caches.match(request).then((cachedResponse) => {
+          if (cachedResponse) {
+            console.log('[SW] Network failed, serving from cache:', request.url);
+            return cachedResponse;
+          }
+          // Nothing in cache either — give up.
+          console.log('[SW] Network failed, no cache match:', request.url);
+          return new Response('', { status: 504, statusText: 'Offline (no cache)' });
+        });
+      })
   );
 });
