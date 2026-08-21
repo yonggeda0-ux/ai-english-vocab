@@ -1,0 +1,32 @@
+{
+  "name": "ai-english-vocab",
+  "version": "1.0.0",
+  "description": "",
+  "main": "app.js",
+  "directories": {
+    "doc": "docs",
+    "lib": "lib"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "server": "node server.js",
+    "dev": "node server.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/yonggeda0-ux/ai-english-vocab.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/yonggeda0-ux/ai-english-vocab/issues"
+  },
+  "homepage": "https://github.com/yonggeda0-ux/ai-english-vocab#readme",
+  "dependencies": {
+    "@andresaya/edge-tts": "^1.8.0",
+    "express": "^4.21.2",
+    "playwright": "^1.61.1"
+  }
+}

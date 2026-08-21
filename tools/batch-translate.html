@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <title>批量翻译工具 / Batch cn_general Filler</title>
+  <style>
+    :root { color-scheme: light dark; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; max-width: 920px; margin: 24px auto; padding: 0 16px; color: #222; }
+    @media (prefers-color-scheme: dark) { body { background: #181818; color: #eee; } }
+    h1 { font-size: 18px; }
+    h2 { font-size: 15px; margin-top: 24px; }
+    .row { display: flex; gap: 8px; align-items: center; margin: 8px 0; flex-wrap: wrap; }
+    .row label { min-width: 80px; font-size: 13px; }
+    input, button, textarea { font-family: inherit; font-size: 14px; padding: 6px 10px; border: 1px solid #ccc; border-radius: 6px; background: white; color: inherit; }
+    @media (prefers-color-scheme: dark) { input, button, textarea { background: #2a2a2a; border-color: #444; color: #eee; } }
+    input[type=password] { min-width: 360px; }
+    button { cursor: pointer; background: #f4f4f4; }
+    button.primary { background: #D4A017; color: white; border-color: #D4A017; }
+    button.primary:disabled { opacity: 0.5; cursor: not-allowed; }
+    @media (prefers-color-scheme: dark) { button { background: #2a2a2a; } }
+    .bar { background: #eee; height: 18px; border-radius: 9px; overflow: hidden; margin: 8px 0; }
+    @media (prefers-color-scheme: dark) { .bar { background: #333; } }
+    .bar > div { height: 100%; background: #D4A017; transition: width 0.2s; }
+    table { border-collapse: collapse; width: 100%; font-size: 12px; }
+    th, td { border-bottom: 1px solid #eee; padding: 4px 8px; text-align: left; }
+    @media (prefers-color-scheme: dark) { th, td { border-bottom-color: #333; } }
+    .status { font-size: 12px; color: #666; }
+    @media (prefers-color-scheme: dark) { .status { color: #aaa; } }
+    .pill { display: inline-block; padding: 1px 6px; border-radius: 999px; font-size: 11px; }
+    .pill.ok { background: #c6e48b; color: #1a4a1a; }
+    .pill.fail { background: #f7c0c0; color: #6a1a1a; }
+    details summary { cursor: pointer; font-size: 13px; color: #666; }
+    @media (prefers-color-scheme: dark) { details summary { color: #aaa; } }
+  </style>
+</head>
+<body>
+  <h1>批量补 cn_general (通用义)</h1>
+  <p class="status">读取 <code>vocab-data.js</code>，对缺少 <code>cn_general</code> 的词调用 MiniMax 生成通用义，下载合并文件后人工合并进主项目。不参与 PWA 缓存。</p>
+
+  <h2>1. 配置</h2>
+  <div class="row">
+    <label>API Key</label>
+    <input type="password" id="apiKey" placeholder="eyJ..." autocomplete="off">
+  </div>
+  <div class="row">
+    <label>Base URL</label>
+    <input type="text" id="baseUrl" value="https://api.minimaxi.com/v1">
+  </div>
+  <div class="row">
+    <label>Model</label>
+    <input type="text" id="model" value="MiniMax-M3">
+  </div>
+  <div class="row">
+    <label>批大小</label>
+    <input type="number" id="batchSize" value="10" min="1" max="20">
+    <label style="min-width: 60px">最大重试</label>
+    <input type="number" id="maxRetry" value="3" min="1" max="8">
+    <button id="loadBtn" class="primary">加载词库</button>
+  </div>
+
+  <h2>2. 进度</h2>
+  <div class="bar"><div id="progressBar" style="width:0%"></div></div>
+  <div class="row">
+    <span class="status" id="status">未开始</span>
+  </div>
+
+  <h2>3. 结果</h2>
+  <details open>
+    <summary>详细日志 (可滚动)</summary>
+    <table id="resultTable">
+      <thead><tr><th>en</th><th>cn_general</th><th>状态</th></tr></thead>
+      <tbody id="resultBody"></tbody>
+    </table>
+  </details>
+
+  <h2>4. 下载合并文件</h2>
+  <div class="row">
+    <button id="downloadBtn" class="primary" disabled>下载 vocab-data.general.js</button>
+    <span class="status" id="dlHint">先加载词库并运行生成</span>
+  </div>
+
+  <script>
+    'use strict';
+    var vocab = [];
+    var results = {};
+    var failures = [];
+    var loaded = false;
+    var $ = function (id) { return document.getElementById(id); };
+    function setStatus(msg) { $("status").textContent = msg; }
+    function loadVocab() {
+      setStatus('加载 vocab-data.js ...');
+      var s = document.createElement("script");
+      s.src = '../vocab-data.js';
+      s.onload = function () {
+        vocab = (window.__VOCAB__ || []).slice();
+        loaded = true;
+        var missing = vocab.filter(function (w) { return w && w.en && !w.cn_general; }).length;
+        setStatus('已加载 ' + vocab.length + ' 个词，其中 ' + missing + ' 个缺少 cn_general。点「开始生成」。');
+        if (!$('startBtn')) {
+          var btn = document.createElement('button');
+          btn.id = 'startBtn'; btn.className = 'primary';
+          btn.textContent = '开始生成';
+          btn.addEventListener('click', start);
+          $('loadBtn').insertAdjacentElement('afterend', btn);
+        }
+      };
+      s.onerror = function () {
+        setStatus('加载失败。请通过 http 服务器访问此页面，例如 python -m http.server。');
+      };
+      document.head.appendChild(s);
+    }
+    function escapeStr(s) {
+      return String(s == null ? '' : s).replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/\n/g, '\\n');
+    }
+    function classifyError(status) {
+      if (status === 401 || status === 403) return "AUTH";
+      if (status === 429) return "RATE_LIMIT";
+      if (status >= 400 && status < 500) return "BAD_REQUEST";
+      if (status >= 500 && status < 600) return "SERVER";
+      return "UNKNOWN";
+    }
+    async function fetchOne(en, attempt) {
+      var baseUrl = $("baseUrl").value.replace(/\/$/, "");
+      var apiKey = $("apiKey").value.trim();
+      var model = $("model").value.trim();
+      var ctrl = new AbortController();
+      var timer = setTimeout(function () { ctrl.abort(); }, 10000);
+      try {
+        var resp = await fetch(baseUrl + "/text/chatcompletion_v2", {
+          method: "POST", signal: ctrl.signal,
+          headers: { "Authorization": "Bearer " + apiKey, "Content-Type": "application/json" },
+          body: JSON.stringify({
+            model: model,
+            messages: [
+              { role: 'system', content: 'You are a dictionary editor. Given an English term, give its Chinese meaning as found in a general English dictionary (NOT AI/ML-domain specific). If the term is essentially AI/ML jargon without a common dictionary meaning, output an empty string. Output strict JSON: {"cn_general": "..."}. No extra text.' },
+              { role: 'user', content: en }
+            ],
+            temperature: 0.3
+          })
+        });
+        clearTimeout(timer);
+        if (!resp.ok) throw new Error(classifyError(resp.status) + ": HTTP " + resp.status);
+        var data = await resp.json();
+        var text = (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) || "";
+        var m = text.match(/\{[\s\S]*\}/);
+        if (!m) throw new Error("NO_JSON");
+        var obj = JSON.parse(m[0]);
+        return (typeof obj.cn_general === "string") ? obj.cn_general.trim() : "";
+      } catch (e) {
+        clearTimeout(timer);
+        if (attempt >= parseInt($("maxRetry").value, 10)) throw e;
+        var backoff = Math.min(8000, 500 * Math.pow(2, attempt));
+        await new Promise(function (r) { setTimeout(r, backoff); });
+        return fetchOne(en, attempt + 1);
+      }
+    }
+    function appendRow(en, cn, status) {
+      var tr = document.createElement("tr");
+      var tdEn = document.createElement("td"); tdEn.textContent = en;
+      var tdCn = document.createElement("td"); tdCn.textContent = cn || "(空)";
+      var tdSt = document.createElement("td");
+      var pill = document.createElement("span");
+      pill.className = "pill " + (status === "ok" ? "ok" : "fail");
+      pill.textContent = status;
+      tdSt.appendChild(pill);
+      tr.appendChild(tdEn); tr.appendChild(tdCn); tr.appendChild(tdSt);
+      $("resultBody").appendChild(tr);
+    }
+    async function start() {
+      if (!$("apiKey").value.trim()) { alert("请填 API Key"); return; }
+      var batchSize = Math.max(1, parseInt($("batchSize").value, 10) || 10);
+      var todo = vocab.filter(function (w) { return w && w.en && !w.cn_general; });
+      $("resultBody").innerHTML = "";
+      $("downloadBtn").disabled = true;
+      results = {}; failures = [];
+      setStatus('开始生成，共 ' + todo.length + ' 个词（并发 ' + batchSize + '）...');
+      var done = 0, fail = 0;
+      var queue = todo.slice();
+      async function worker() {
+        while (queue.length) {
+          var w = queue.shift();
+          if (!w) break;
+          try {
+            var cn = await fetchOne(w.en, 0);
+            results[w.en] = cn;
+            appendRow(w.en, cn, "ok");
+            done++;
+          } catch (e) {
+            failures.push(w.en);
+            appendRow(w.en, e.message || "fail", "fail");
+            done++; fail++;
+          }
+          $("progressBar").style.width = (done / todo.length * 100).toFixed(1) + "%";
+          setStatus('已完成 ' + done + ' / ' + todo.length + ' (失败 ' + fail + ')');
+        }
+      }
+      var workers = [];
+      for (var i = 0; i < batchSize; i++) workers.push(worker());
+      await Promise.all(workers);
+      setStatus('完成：' + done + ' 个词，' + fail + ' 个失败。点下载合并。');
+      $("downloadBtn").disabled = false;
+      $('dlHint').textContent = '文件已就绪，下载后人工合并到 vocab-data.js';
+    }
+    function downloadMerged() {
+      var lines = [];
+      lines.push('// Generated by tools/batch-translate.html on ' + new Date().toISOString());
+      lines.push("// Manual merge: open this file next to vocab-data.js and copy entries with missing cn_general.");
+      lines.push("// Format: { en: \"cn_general value\" }");
+      lines.push("window.__CN_GENERAL__ = {");
+      var keys = Object.keys(results);
+      keys.forEach(function (en, i) {
+        var cn = results[en];
+        var comma = (i < keys.length - 1) ? "," : "";
+        lines.push("  \"" + escapeStr(en) + "\": \"" + escapeStr(cn) + "\"" + comma);
+      });
+      lines.push("};");
+      if (failures.length) {
+        lines.push("// Failed (" + failures.length + "):");
+        failures.forEach(function (en) { lines.push("// - \"" + escapeStr(en) + "\""); });
+      }
+      var blob = new Blob([lines.join("\n")], { type: "application/javascript" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url; a.download = "vocab-data.general.js";
+      document.body.appendChild(a); a.click();
+      setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 100);
+    }
+    $("loadBtn").addEventListener("click", loadVocab);
+    $("downloadBtn").addEventListener("click", downloadMerged);
+  </script>
+</body>
+</html>
