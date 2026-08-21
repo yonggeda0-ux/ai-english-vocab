@@ -209,6 +209,10 @@
     const cP11 = w.Concept.suggest('streaming');
     record('7aa. Concept.suggest maps streaming -> Streaming concept', !!(cP11 && cP11.name === 'Streaming'));
     record('7ab. Concept.list has >=100 entries (Plan B expanded)', w.Concept.list().length >= 100);
+    // Concept badge DOM (Plan B UI surface)
+    const badge = d.getElementById('conceptBadge');
+    const badgeText = d.getElementById('conceptBadgeText');
+    record('7ac. conceptBadge element present on card front', !!badge && !!badgeText);
   } catch (e) {
     record('7i. Concept.suggest maps Transformer to Vaswani 2017', false, 'error: ' + e.message);
   }

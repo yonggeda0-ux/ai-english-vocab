@@ -1426,5 +1426,253 @@
     "cn": "工作流",
     "example": "Share your ComfyUI workflow for reproducibility",
     "category": "media-tools"
+  },
+  {
+    "en": "Token Plan",
+    "cn": "Token Plan 订阅套餐",
+    "example": "The Max plan at ¥119/month includes 4-5 Agent seats with a 5-hour rolling quota window",
+    "category": "ai-ecosystem"
+  },
+  {
+    "en": "subscription key",
+    "cn": "订阅 Key",
+    "example": "A subscription key is used for Token Plan, different from a regular API key for pay-as-you-go",
+    "category": "ai-ecosystem"
+  },
+  {
+    "en": "interleaved thinking",
+    "cn": "交错思维链",
+    "example": "MiniMax-M3 natively supports interleaved thinking, allowing it to reason before each tool call",
+    "category": "core-ml-terms"
+  },
+  {
+    "en": "agentic model",
+    "cn": "Agentic 模型（自主代理模型）",
+    "example": "An agentic model can independently plan, use tools, and execute multi-step tasks",
+    "category": "core-ml-terms"
+  },
+  {
+    "en": "tool use / function calling",
+    "cn": "工具调用 / 函数调用",
+    "example": "M3's tool use capability enables it to invoke external APIs like get_weather during conversation",
+    "category": "core-ml-terms"
+  },
+  {
+    "en": "multimodal",
+    "cn": "多模态",
+    "example": "MiniMax's Token Plan covers multimodal capabilities: text, image, video, speech, and music",
+    "category": "ai-ecosystem"
+  },
+  {
+    "en": "quota",
+    "cn": "用量配额",
+    "example": "Check your remaining quota with mmx quota to see Token Plan balance",
+    "category": "ai-ecosystem"
+  },
+  {
+    "en": "reasoning split",
+    "cn": "推理分离（reasoning_split参数）",
+    "example": "Set reasoning_split=True to separate the model's thinking from its content response",
+    "category": "core-ml-terms"
+  },
+  {
+    "en": "Subagent",
+    "cn": "子代理",
+    "cn_general": "子代理；子智能体",
+    "example": "Spawn a subagent for research while the main agent keeps orchestrating the pipeline",
+    "category": "ai-ecosystem"
+  },
+  {
+    "en": "Tool use",
+    "cn": "工具调用",
+    "cn_general": "工具使用",
+    "example": "Each tool use call returns a structured result the model can read on its next turn",
+    "category": "ai-ecosystem"
+  },
+  {
+    "en": "Memory",
+    "cn": "记忆",
+    "cn_general": "记忆；存储器",
+    "example": "Persistent memory carries user preferences across sessions, working memory holds the current task context",
+    "category": "ai-ecosystem"
+  },
+  {
+    "en": "Reasoning chain",
+    "cn": "推理链",
+    "cn_general": "思考链；推理过程",
+    "example": "Expose the reasoning chain so the user can audit why the agent took each step",
+    "category": "ai-ecosystem"
+  },
+  {
+    "en": "System prompt",
+    "cn": "系统提示词",
+    "cn_general": "系统指令",
+    "example": "The system prompt defines the agent role, tone, and hard rules before any user message",
+    "category": "ai-ecosystem"
+  },
+  {
+    "en": "ReAct loop",
+    "cn": "ReAct 循环（推理+行动）",
+    "cn_general": "推理-行动循环",
+    "example": "The ReAct loop alternates between thinking, calling a tool, and observing the result",
+    "category": "ai-ecosystem"
+  },
+  {
+    "en": "Plan-and-execute",
+    "cn": "计划-执行模式",
+    "cn_general": "先规划再执行",
+    "example": "In plan-and-execute mode the planner drafts the full DAG, the executor runs each step",
+    "category": "ai-ecosystem"
+  },
+  {
+    "en": "Multi-agent orchestration",
+    "cn": "多 Agent 编排",
+    "cn_general": "多智能体协同调度",
+    "example": "Multi-agent orchestration routes subtasks to specialized workers and merges their outputs",
+    "category": "ai-ecosystem"
+  },
+  {
+    "en": "Prompt template",
+    "cn": "提示词模板",
+    "cn_general": "提示模板",
+    "example": "Save the prompt template in version control so every revision is auditable",
+    "category": "ai-ecosystem"
+  },
+  {
+    "en": "Persistent memory",
+    "cn": "持久记忆",
+    "cn_general": "长期记忆；跨会话记忆",
+    "example": "Persistent memory lets the agent recall your Hermes profile setup next time you ask",
+    "category": "ai-ecosystem"
+  },
+  {
+    "en": "Working memory",
+    "cn": "工作记忆",
+    "cn_general": "当前任务记忆",
+    "example": "Working memory holds the active todo list and intermediate results for the current run",
+    "category": "ai-ecosystem"
+  },
+  {
+    "en": "Reflection",
+    "cn": "反思/复盘",
+    "cn_general": "反思；自检",
+    "example": "After each task the agent runs a reflection pass to extract lessons for future runs",
+    "category": "ai-ecosystem"
+  },
+  {
+    "en": "Function calling",
+    "cn": "函数调用",
+    "cn_general": "函数调用；工具调用",
+    "example": "Function calling lets the model emit JSON arguments the runtime maps to real functions",
+    "category": "ai-ecosystem"
+  },
+  {
+    "en": "vault",
+    "cn": "知识库",
+    "cn_general": "金库；保险库",
+    "example": "My Obsidian Vault holds long-term notes, while Hermes Vault is the shared workspace for the agent",
+    "category": "ai-ecosystem"
+  },
+  {
+    "en": "Approve Once",
+    "cn": "仅本次批准",
+    "example": "Click Approve Once to run this dangerous command just this time",
+    "category": "chat-tools"
+  },
+  {
+    "en": "Always Approve",
+    "cn": "始终批准",
+    "example": "Enable Always Approve to skip the confirmation prompt for this tool",
+    "category": "chat-tools"
+  },
+  {
+    "en": "Choose",
+    "cn": "选择",
+    "example": "Choose the option that best matches your intent",
+    "category": "chat-tools"
+  },
+  {
+    "en": "Confirm",
+    "cn": "确认",
+    "example": "Type Confirm to verify you want to proceed",
+    "category": "chat-tools"
+  },
+  {
+    "en": "Conversation history",
+    "cn": "对话历史",
+    "example": "Press /new to clear the conversation history and start fresh",
+    "category": "chat-tools"
+  },
+  {
+    "en": "Current session",
+    "cn": "当前会话",
+    "example": "The current session context is preserved across turns",
+    "category": "chat-tools"
+  },
+  {
+    "en": "Discard",
+    "cn": "丢弃",
+    "example": "Discard the draft if you no longer need it",
+    "category": "chat-tools"
+  },
+  {
+    "en": "Fresh session",
+    "cn": "全新会话",
+    "example": "Start a fresh session to test the prompt without old context",
+    "category": "chat-tools"
+  },
+  {
+    "en": "Keep current",
+    "cn": "保留当前",
+    "example": "Choose Keep current to stay in this conversation",
+    "category": "chat-tools"
+  },
+  {
+    "en": "Permanently",
+    "cn": "永久地",
+    "example": "Always Approve silences the prompt permanently for this tool",
+    "category": "chat-tools"
+  },
+  {
+    "en": "Proceed",
+    "cn": "继续",
+    "example": "Click Proceed to run the command",
+    "category": "chat-tools"
+  },
+  {
+    "en": "Reply",
+    "cn": "回复",
+    "example": "Reply with /approve, /always, or /cancel as a text fallback",
+    "category": "chat-tools"
+  },
+  {
+    "en": "Silence prompt",
+    "cn": "静默提示",
+    "example": "Always Approve will silence the prompt for all future invocations",
+    "category": "chat-tools"
+  },
+  {
+    "en": "Start session",
+    "cn": "开启会话",
+    "example": "Start a new session when you switch topics to avoid context bloat",
+    "category": "chat-tools"
+  },
+  {
+    "en": "Text fallback",
+    "cn": "文本回退",
+    "example": "Use the text fallback when the button UI is not accessible",
+    "category": "chat-tools"
+  },
+  {
+    "en": "This time only",
+    "cn": "仅本次",
+    "example": "Approve Once runs the action this time only, then prompts again",
+    "category": "chat-tools"
+  },
+  {
+    "en": "Time",
+    "cn": "时间",
+    "example": "The timestamp shows the exact time each message was sent",
+    "category": "chat-tools"
   }
 ]

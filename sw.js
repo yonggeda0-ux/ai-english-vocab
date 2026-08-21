@@ -1,7 +1,7 @@
 // Service Worker for AI英语词卡 - Network-first strategy (dev-friendly)
 // Caches serve as offline fallback only. Always try network first so dev edits
 // show up on next page load.
-const CACHE_NAME = 'ai-english-cards-v9';
+const CACHE_NAME = 'ai-english-cards-v10';
 
 // Resources to pre-cache on install
 const PRE_CACHE_URLS = [
@@ -55,8 +55,15 @@ self.addEventListener('fetch', (event) => {
   const { request } = event;
   const url = new URL(request.url);
 
-  // Never cache API requests — always network pass-through.
-  if (url.hostname === 'api.minimaxi.com' || url.hostname === 'api.mymemory.translated.net') {
+  // Never cache API requests — always network pass-through. This includes
+  // both third-party endpoints and our own /api/* TTS proxy. Caching MP3
+  // responses or stale health probes would mislead the UI (e.g. "后端
+  // 不可达" stuck on screen after the server comes back up).
+  if (
+    url.pathname.indexOf('/api/') === 0 ||
+    url.hostname === 'api.minimaxi.com' ||
+    url.hostname === 'api.mymemory.translated.net'
+  ) {
     return;
   }
 
