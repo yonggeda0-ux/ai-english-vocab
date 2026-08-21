@@ -142,7 +142,8 @@ async function synthesize(text, voice, rate, pitch) {
 const CORS_ALLOWED_ORIGINS = new Set([
   'http://localhost:8765',
   'http://127.0.0.1:8765',
-  // Add your deployed Pages origins here, e.g.:
+  // Deployed static hosts calling this TTS back-end:
+  'https://yonggeda0-ux.github.io',
   // 'https://ai-english-vocab.pages.dev',
   // 'https://your-custom-domain.com',
 ]);

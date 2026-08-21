@@ -1,13 +1,16 @@
 // Service Worker for AI英语词卡 - Network-first strategy (dev-friendly)
 // Caches serve as offline fallback only. Always try network first so dev edits
 // show up on next page load.
-const CACHE_NAME = 'ai-english-cards-v10';
+const CACHE_NAME = 'ai-english-cards-v11';
 
 // Resources to pre-cache on install
 const PRE_CACHE_URLS = [
   './ai-english-cards.html',
   './pronunciations.js',
   './manifest.json',
+  './icons/icon-192.png',
+  './icons/icon-512.png',
+  './icons/apple-touch-icon.png',
   './vocab-data.js',
   './lib/storage.js',
   './lib/minimax.js',
