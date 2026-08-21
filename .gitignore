@@ -6,3 +6,13 @@ Thumbs.db
 # 本地临时与备份（不入库）
 .tmp/
 .backup/
+.uploads/
+
+# 本地工具缓存（不入库）
+.agents/
+.design/
+.workbuddy/
+
+# 部署产物（如果未来加 build step）
+dist/
+build/

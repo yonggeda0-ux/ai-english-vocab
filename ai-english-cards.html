@@ -6,6 +6,8 @@
 <link rel="manifest" href="./manifest.json">
 <meta name="theme-color" content="#D4A017">
 <title>AI 英语词卡</title>
+<!-- Deployment config: set TTS base URL when front-end and TTS back-end are on different origins. Leave empty for local dev / single-origin deploy. -->
+<script>window.__TTS_BASE__ = '';</script>
 <style>
   :root {
     --bg: #f5f5f7;
@@ -2352,7 +2354,7 @@ function _speakEdge(text) {
     rate: cfg.edgeRate || '+0%',
     pitch: cfg.edgePitch || '+0Hz',
   });
-  const url = '/api/tts?' + params.toString();
+  const url = (window.__TTS_BASE__ || '') + '/api/tts?' + params.toString();
   const audio = new Audio(url);
   currentEdgeAudio = audio;
   // We surface load errors with explicit messages instead of letting the

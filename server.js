@@ -23,7 +23,7 @@ const path = require('path');
 const { EdgeTTS } = require('@andresaya/edge-tts');
 
 const PORT = parseInt(process.env.PORT || '8765', 10);
-const HOST = process.env.HOST || '127.0.0.1';
+const HOST = process.env.HOST || '0.0.0.0';
 const ROOT = __dirname;
 
 // ----- Simple LRU cache for MP3 buffers -----
@@ -135,9 +135,35 @@ async function synthesize(text, voice, rate, pitch) {
   return buf;
 }
 
+// ----- CORS allowlist (for split-origin deploy: PWA on pages.dev, TTS on onrender.com) -----
+// Only the origins below may call /api/* from the browser. Everything else gets
+// blocked at the preflight stage. Local dev (http://localhost:*) is always
+// allowed so the existing `npm run dev` workflow keeps working.
+const CORS_ALLOWED_ORIGINS = new Set([
+  'http://localhost:8765',
+  'http://127.0.0.1:8765',
+  // Add your deployed Pages origins here, e.g.:
+  // 'https://ai-english-vocab.pages.dev',
+  // 'https://your-custom-domain.com',
+]);
+
+function corsMiddleware(req, res, next) {
+  const origin = req.headers.origin;
+  if (origin && CORS_ALLOWED_ORIGINS.has(origin)) {
+    res.set('Access-Control-Allow-Origin', origin);
+    res.set('Vary', 'Origin');
+    res.set('Access-Control-Allow-Methods', 'GET, OPTIONS');
+    res.set('Access-Control-Allow-Headers', 'Content-Type');
+    res.set('Access-Control-Max-Age', '86400');
+  }
+  if (req.method === 'OPTIONS') return res.status(204).end();
+  next();
+}
+
 // ----- App -----
 const app = express();
 app.disable('x-powered-by');
+app.use(corsMiddleware);
 
 app.get('/api/tts', async (req, res) => {
   const text = String(req.query.text || '');

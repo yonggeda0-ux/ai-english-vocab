@@ -1,0 +1,24 @@
+# Render Blueprint — https://render.com/docs/blueprint-spec
+# Deploy: render.com → New + → Blueprint → connect this repo → Apply.
+# Render will read this file and provision the TTS back-end service
+# automatically. No need to fill in the form.
+services:
+  - type: web
+    name: ai-english-vocab-tts
+    runtime: node
+    plan: free
+    region: singapore
+    branch: main
+    buildCommand: npm install --omit=dev
+    startCommand: node server.js
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: 20
+      - key: HOST
+        value: 0.0.0.0
+      # PORT is auto-set by Render; server.js already reads process.env.PORT.
+    # Free plan notes:
+    # - 15 min idle → sleep; first request after sleep takes 30-50s (cold start).
+    # - See docs/DEPLOY.md "保活小技巧" for cron-job.org workaround.

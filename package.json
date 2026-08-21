@@ -1,14 +1,17 @@
 {
   "name": "ai-english-vocab",
   "version": "1.0.0",
-  "description": "",
+  "description": "AI 英语词卡 PWA — 词汇学习 + Edge TTS 发音",
   "main": "app.js",
+  "engines": {
+    "node": ">=18.0.0"
+  },
   "directories": {
     "doc": "docs",
     "lib": "lib"
   },
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node server.js",
     "server": "node server.js",
     "dev": "node server.js"
   },
