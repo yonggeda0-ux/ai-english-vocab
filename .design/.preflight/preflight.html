@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Preflight</title>
+    <style id="theme-vars">
+/* AI Vocab — color & type tokens
+ * Brand prefix: aivocab
+ * Single primary hue (amber gold) + neutral surfaces.
+ */
+:root {
+  --aivocab-background: #f5f5f7;
+  --aivocab-foreground: #1d1d1f;
+  --aivocab-card: rgba(255, 255, 255, 0.72);
+  --aivocab-card-foreground: #1d1d1f;
+  --aivocab-popover: rgba(255, 255, 255, 0.92);
+  --aivocab-popover-foreground: #1d1d1f;
+  --aivocab-primary: #d4a017;
+  --aivocab-primary-foreground: #ffffff;
+  --aivocab-muted: #f0f0f3;
+  --aivocab-muted-foreground: #86868b;
+  --aivocab-border: rgba(0, 0, 0, 0.08);
+  --aivocab-input: rgba(255, 255, 255, 0.72);
+  --aivocab-ring: #d4a017;
+
+  --aivocab-radius-sm: 8px;
+  --aivocab-radius-md: 14px;
+  --aivocab-radius-lg: 22px;
+
+  --aivocab-font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+    'Helvetica Neue', Arial, 'PingFang SC', 'Hiragino Sans GB',
+    'Microsoft YaHei', sans-serif;
+  --aivocab-font-mono: 'SF Mono', Menlo, Consolas, monospace;
+}
+
+:root[data-theme='dark'],
+:root.dark {
+  --aivocab-background: #1c1c1e;
+  --aivocab-foreground: #f5f5f7;
+  --aivocab-card: rgba(44, 44, 46, 0.72);
+  --aivocab-card-foreground: #f5f5f7;
+  --aivocab-popover: rgba(44, 44, 46, 0.92);
+  --aivocab-popover-foreground: #f5f5f7;
+  --aivocab-primary: #d4a017;
+  --aivocab-primary-foreground: #ffffff;
+  --aivocab-muted: #2a2a2d;
+  --aivocab-muted-foreground: #98989e;
+  --aivocab-border: rgba(255, 255, 255, 0.1);
+  --aivocab-input: rgba(44, 44, 46, 0.72);
+  --aivocab-ring: #d4a017;
+}
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.1/dist/index.global.js"></script>
+    <script src="https://unpkg.com/lucide@1.8.0/dist/umd/lucide.min.js"></script>
+    <style type="text/tailwindcss">
+  @theme inline {
+    --color-background: var(--aivocab-background);
+    --color-foreground: var(--aivocab-foreground);
+    --color-card: var(--aivocab-card);
+    --color-card-foreground: var(--aivocab-card-foreground);
+    --color-popover: var(--aivocab-popover);
+    --color-popover-foreground: var(--aivocab-popover-foreground);
+    --color-primary: var(--aivocab-primary);
+    --color-primary-foreground: var(--aivocab-primary-foreground);
+    --color-muted: var(--aivocab-muted);
+    --color-muted-foreground: var(--aivocab-muted-foreground);
+    --color-border: var(--aivocab-border);
+    --color-input: var(--aivocab-input);
+    --color-ring: var(--aivocab-ring);
+    --radius-sm: var(--aivocab-radius-sm);
+    --radius-md: var(--aivocab-radius-md);
+    --radius-lg: var(--aivocab-radius-lg);
+  }
+  @layer base {
+    body { background: var(--aivocab-background); color: var(--aivocab-foreground); }
+    td, th { @apply break-words; word-break: break-all; word-break: auto-phrase; }
+    th { @apply whitespace-nowrap; }
+  }
+    </style>
+    <style id="semantic-token-fallback">
+      .bg-background { background-color: var(--aivocab-background); }
+      .text-background { color: var(--aivocab-background); }
+      .border-background { border-color: var(--aivocab-background); }
+      .ring-background { --tw-ring-color: var(--aivocab-background); }
+      .bg-foreground { background-color: var(--aivocab-foreground); }
+      .text-foreground { color: var(--aivocab-foreground); }
+      .border-foreground { border-color: var(--aivocab-foreground); }
+      .ring-foreground { --tw-ring-color: var(--aivocab-foreground); }
+      .bg-card { background-color: var(--aivocab-card); }
+      .text-card { color: var(--aivocab-card); }
+      .border-card { border-color: var(--aivocab-card); }
+      .ring-card { --tw-ring-color: var(--aivocab-card); }
+      .bg-card-foreground { background-color: var(--aivocab-card-foreground); }
+      .text-card-foreground { color: var(--aivocab-card-foreground); }
+      .border-card-foreground { border-color: var(--aivocab-card-foreground); }
+      .ring-card-foreground { --tw-ring-color: var(--aivocab-card-foreground); }
+      .bg-popover { background-color: var(--aivocab-popover); }
+      .text-popover { color: var(--aivocab-popover); }
+      .border-popover { border-color: var(--aivocab-popover); }
+      .ring-popover { --tw-ring-color: var(--aivocab-popover); }
+      .bg-popover-foreground { background-color: var(--aivocab-popover-foreground); }
+      .text-popover-foreground { color: var(--aivocab-popover-foreground); }
+      .border-popover-foreground { border-color: var(--aivocab-popover-foreground); }
+      .ring-popover-foreground { --tw-ring-color: var(--aivocab-popover-foreground); }
+      .bg-primary { background-color: var(--aivocab-primary); }
+      .text-primary { color: var(--aivocab-primary); }
+      .border-primary { border-color: var(--aivocab-primary); }
+      .ring-primary { --tw-ring-color: var(--aivocab-primary); }
+      .bg-primary-foreground { background-color: var(--aivocab-primary-foreground); }
+      .text-primary-foreground { color: var(--aivocab-primary-foreground); }
+      .border-primary-foreground { border-color: var(--aivocab-primary-foreground); }
+      .ring-primary-foreground { --tw-ring-color: var(--aivocab-primary-foreground); }
+      .bg-muted { background-color: var(--aivocab-muted); }
+      .text-muted { color: var(--aivocab-muted); }
+      .border-muted { border-color: var(--aivocab-muted); }
+      .ring-muted { --tw-ring-color: var(--aivocab-muted); }
+      .bg-muted-foreground { background-color: var(--aivocab-muted-foreground); }
+      .text-muted-foreground { color: var(--aivocab-muted-foreground); }
+      .border-muted-foreground { border-color: var(--aivocab-muted-foreground); }
+      .ring-muted-foreground { --tw-ring-color: var(--aivocab-muted-foreground); }
+      .bg-border { background-color: var(--aivocab-border); }
+      .text-border { color: var(--aivocab-border); }
+      .border-border { border-color: var(--aivocab-border); }
+      .ring-border { --tw-ring-color: var(--aivocab-border); }
+      .bg-input { background-color: var(--aivocab-input); }
+      .text-input { color: var(--aivocab-input); }
+      .border-input { border-color: var(--aivocab-input); }
+      .ring-input { --tw-ring-color: var(--aivocab-input); }
+      .bg-ring { background-color: var(--aivocab-ring); }
+      .text-ring { color: var(--aivocab-ring); }
+      .border-ring { border-color: var(--aivocab-ring); }
+      .ring-ring { --tw-ring-color: var(--aivocab-ring); }
+    </style>
+    <style>
+      .no-scrollbar::-webkit-scrollbar { display: none; }
+      .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+      [data-icon] {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        -webkit-mask-size: contain;
+        mask-size: contain;
+        -webkit-mask-repeat: no-repeat;
+        mask-repeat: no-repeat;
+        -webkit-mask-position: center;
+        mask-position: center;
+        background-color: currentColor;
+      }
+    </style>
+</head>
+<body class="min-h-screen font-sans antialiased">
+    <main>
+    </main>
+    <script>lucide.createIcons();</script>
+</body>
+</html>

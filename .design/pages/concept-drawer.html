@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>概念详情</title>
+    <style id="theme-vars">
+/* AI Vocab — color & type tokens
+ * Brand prefix: aivocab
+ * Single primary hue (amber gold) + neutral surfaces.
+ */
+:root {
+  --aivocab-background: #f5f5f7;
+  --aivocab-foreground: #1d1d1f;
+  --aivocab-card: rgba(255, 255, 255, 0.72);
+  --aivocab-card-foreground: #1d1d1f;
+  --aivocab-popover: rgba(255, 255, 255, 0.92);
+  --aivocab-popover-foreground: #1d1d1f;
+  --aivocab-primary: #d4a017;
+  --aivocab-primary-foreground: #ffffff;
+  --aivocab-muted: #f0f0f3;
+  --aivocab-muted-foreground: #86868b;
+  --aivocab-border: rgba(0, 0, 0, 0.08);
+  --aivocab-input: rgba(255, 255, 255, 0.72);
+  --aivocab-ring: #d4a017;
+
+  --aivocab-radius-sm: 8px;
+  --aivocab-radius-md: 14px;
+  --aivocab-radius-lg: 22px;
+
+  --aivocab-font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+    'Helvetica Neue', Arial, 'PingFang SC', 'Hiragino Sans GB',
+    'Microsoft YaHei', sans-serif;
+  --aivocab-font-mono: 'SF Mono', Menlo, Consolas, monospace;
+}
+
+:root[data-theme='dark'],
+:root.dark {
+  --aivocab-background: #1c1c1e;
+  --aivocab-foreground: #f5f5f7;
+  --aivocab-card: rgba(44, 44, 46, 0.72);
+  --aivocab-card-foreground: #f5f5f7;
+  --aivocab-popover: rgba(44, 44, 46, 0.92);
+  --aivocab-popover-foreground: #f5f5f7;
+  --aivocab-primary: #d4a017;
+  --aivocab-primary-foreground: #ffffff;
+  --aivocab-muted: #2a2a2d;
+  --aivocab-muted-foreground: #98989e;
+  --aivocab-border: rgba(255, 255, 255, 0.1);
+  --aivocab-input: rgba(44, 44, 46, 0.72);
+  --aivocab-ring: #d4a017;
+}
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.1/dist/index.global.js"></script>
+    <script src="https://unpkg.com/lucide@1.8.0/dist/umd/lucide.min.js"></script>
+    <style type="text/tailwindcss">
+  @theme inline {
+    --color-background: var(--aivocab-background);
+    --color-foreground: var(--aivocab-foreground);
+    --color-card: var(--aivocab-card);
+    --color-card-foreground: var(--aivocab-card-foreground);
+    --color-popover: var(--aivocab-popover);
+    --color-popover-foreground: var(--aivocab-popover-foreground);
+    --color-primary: var(--aivocab-primary);
+    --color-primary-foreground: var(--aivocab-primary-foreground);
+    --color-muted: var(--aivocab-muted);
+    --color-muted-foreground: var(--aivocab-muted-foreground);
+    --color-border: var(--aivocab-border);
+    --color-input: var(--aivocab-input);
+    --color-ring: var(--aivocab-ring);
+    --radius-sm: var(--aivocab-radius-sm);
+    --radius-md: var(--aivocab-radius-md);
+    --radius-lg: var(--aivocab-radius-lg);
+  }
+  @layer base {
+    body { background: var(--aivocab-background); color: var(--aivocab-foreground); }
+    td, th { @apply break-words; word-break: break-all; word-break: auto-phrase; }
+    th { @apply whitespace-nowrap; }
+  }
+    </style>
+    <style id="semantic-token-fallback">
+      .bg-background { background-color: var(--aivocab-background); }
+      .text-background { color: var(--aivocab-background); }
+      .border-background { border-color: var(--aivocab-background); }
+      .ring-background { --tw-ring-color: var(--aivocab-background); }
+      .bg-foreground { background-color: var(--aivocab-foreground); }
+      .text-foreground { color: var(--aivocab-foreground); }
+      .border-foreground { border-color: var(--aivocab-foreground); }
+      .ring-foreground { --tw-ring-color: var(--aivocab-foreground); }
+      .bg-card { background-color: var(--aivocab-card); }
+      .text-card { color: var(--aivocab-card); }
+      .border-card { border-color: var(--aivocab-card); }
+      .ring-card { --tw-ring-color: var(--aivocab-card); }
+      .bg-card-foreground { background-color: var(--aivocab-card-foreground); }
+      .text-card-foreground { color: var(--aivocab-card-foreground); }
+      .border-card-foreground { border-color: var(--aivocab-card-foreground); }
+      .ring-card-foreground { --tw-ring-color: var(--aivocab-card-foreground); }
+      .bg-popover { background-color: var(--aivocab-popover); }
+      .text-popover { color: var(--aivocab-popover); }
+      .border-popover { border-color: var(--aivocab-popover); }
+      .ring-popover { --tw-ring-color: var(--aivocab-popover); }
+      .bg-popover-foreground { background-color: var(--aivocab-popover-foreground); }
+      .text-popover-foreground { color: var(--aivocab-popover-foreground); }
+      .border-popover-foreground { border-color: var(--aivocab-popover-foreground); }
+      .ring-popover-foreground { --tw-ring-color: var(--aivocab-popover-foreground); }
+      .bg-primary { background-color: var(--aivocab-primary); }
+      .text-primary { color: var(--aivocab-primary); }
+      .border-primary { border-color: var(--aivocab-primary); }
+      .ring-primary { --tw-ring-color: var(--aivocab-primary); }
+      .bg-primary-foreground { background-color: var(--aivocab-primary-foreground); }
+      .text-primary-foreground { color: var(--aivocab-primary-foreground); }
+      .border-primary-foreground { border-color: var(--aivocab-primary-foreground); }
+      .ring-primary-foreground { --tw-ring-color: var(--aivocab-primary-foreground); }
+      .bg-muted { background-color: var(--aivocab-muted); }
+      .text-muted { color: var(--aivocab-muted); }
+      .border-muted { border-color: var(--aivocab-muted); }
+      .ring-muted { --tw-ring-color: var(--aivocab-muted); }
+      .bg-muted-foreground { background-color: var(--aivocab-muted-foreground); }
+      .text-muted-foreground { color: var(--aivocab-muted-foreground); }
+      .border-muted-foreground { border-color: var(--aivocab-muted-foreground); }
+      .ring-muted-foreground { --tw-ring-color: var(--aivocab-muted-foreground); }
+      .bg-border { background-color: var(--aivocab-border); }
+      .text-border { color: var(--aivocab-border); }
+      .border-border { border-color: var(--aivocab-border); }
+      .ring-border { --tw-ring-color: var(--aivocab-border); }
+      .bg-input { background-color: var(--aivocab-input); }
+      .text-input { color: var(--aivocab-input); }
+      .border-input { border-color: var(--aivocab-input); }
+      .ring-input { --tw-ring-color: var(--aivocab-input); }
+      .bg-ring { background-color: var(--aivocab-ring); }
+      .text-ring { color: var(--aivocab-ring); }
+      .border-ring { border-color: var(--aivocab-ring); }
+      .ring-ring { --tw-ring-color: var(--aivocab-ring); }
+    </style>
+    <style>
+      .no-scrollbar::-webkit-scrollbar { display: none; }
+      .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+      [data-icon] {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        -webkit-mask-size: contain;
+        mask-size: contain;
+        -webkit-mask-repeat: no-repeat;
+        mask-repeat: no-repeat;
+        -webkit-mask-position: center;
+        mask-position: center;
+        background-color: currentColor;
+      }
+    </style>
+</head>
+<body class="min-h-screen font-sans antialiased">
+    <main class="relative mx-auto min-h-screen w-full max-w-md overflow-hidden"
+          style="background:linear-gradient(135deg,#fef9e7 0%,#f5f5f7 30%,#e8f4fd 70%,#f0f7ff 100%);">
+
+      <!-- Background: dimmed cards page hint (visual anchor for the derived state) -->
+      <div class="pointer-events-none relative h-full w-full opacity-30 blur-[2px]">
+        <header class="px-5 pb-2 pt-5 text-center">
+          <h1 class="text-[22px] font-bold tracking-wide text-primary">AI 英语词卡</h1>
+        </header>
+        <div class="mx-5 mt-6 flex h-[360px] flex-col items-center justify-center rounded-3xl border border-border p-8"
+             style="background:var(--aivocab-card);">
+          <div class="text-center text-[28px] font-bold text-foreground">Transformer</div>
+          <div class="mt-4 text-center text-[24px] text-primary">Transformer 架构</div>
+        </div>
+      </div>
+
+      <!-- Drawer mask -->
+      <div aria-hidden="true"
+           class="absolute inset-0 z-40 bg-black/40 backdrop-blur-md"></div>
+
+      <!-- Bottom drawer -->
+      <aside role="dialog" aria-modal="true" aria-labelledby="conceptDrawerTitle"
+             class="absolute inset-x-0 bottom-0 z-50 mx-auto flex max-h-[80vh] w-full max-w-md flex-col rounded-t-3xl border border-border"
+             style="background:var(--aivocab-card);backdrop-filter:blur(40px) saturate(180%);box-shadow:0 -12px 40px rgba(0,0,0,0.2);">
+        <!-- Handle -->
+        <div aria-hidden="true" class="mx-auto mt-2.5 h-1 w-10 rounded-full bg-border"></div>
+
+        <!-- Header -->
+        <header class="flex items-center justify-between border-b border-border px-5 pb-3 pt-1.5">
+          <h3 id="conceptDrawerTitle" class="flex-1 truncate text-[16px] font-bold text-foreground">Transformer</h3>
+          <button data-dom-id="close-drawer" aria-label="关闭"
+                  class="rounded-lg px-2 py-1 text-[22px] leading-none text-muted-foreground transition hover:bg-card">
+            ×
+          </button>
+        </header>
+
+        <!-- Body -->
+        <div class="flex-1 overflow-y-auto px-5 py-4">
+          <!-- Papers section -->
+          <section class="mb-5">
+            <div class="mb-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+              📚 关联论文 (2)
+            </div>
+            <a href="https://arxiv.org/abs/1706.03762" target="_blank" rel="noopener"
+               class="mb-2 block rounded-xl border border-border p-3 transition hover:-translate-y-px hover:bg-card"
+               style="background:var(--aivocab-muted);">
+              <div class="text-[14px] font-semibold leading-snug text-foreground">Attention Is All You Need</div>
+              <div class="mt-1 text-[12px] text-muted-foreground">
+                Vaswani et al. · 2017
+                <span class="ml-1.5 rounded-md bg-primary/10 px-1.5 py-0.5 font-mono text-[11px] text-primary">1706.03762</span>
+              </div>
+            </a>
+            <a href="https://arxiv.org/abs/1409.0473" target="_blank" rel="noopener"
+               class="block rounded-xl border border-border p-3 transition hover:-translate-y-px hover:bg-card"
+               style="background:var(--aivocab-muted);">
+              <div class="text-[14px] font-semibold leading-snug text-foreground">Neural Machine Translation by Jointly Learning to Align and Translate</div>
+              <div class="mt-1 text-[12px] text-muted-foreground">
+                Bahdanau et al. · 2014
+                <span class="ml-1.5 rounded-md bg-primary/10 px-1.5 py-0.5 font-mono text-[11px] text-primary">1409.0473</span>
+              </div>
+            </a>
+          </section>
+
+          <!-- AI explain section -->
+          <section>
+            <div class="mb-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+              🤖 AI 一句话解释
+            </div>
+            <button data-dom-id="ai-explain"
+                    class="flex w-full items-center justify-center gap-1.5 rounded-xl px-4 py-3 text-[14px] font-semibold text-primary-foreground shadow-[0_2px_10px_rgba(212,160,23,0.3)] transition active:scale-[0.98]"
+                    style="background:linear-gradient(135deg,#d4a017,#c49010);">
+              ✨ 让 AI 解释这个概念
+            </button>
+            <div class="mt-2.5 rounded-lg border-l-[3px] border-primary bg-card p-3 text-[13px] leading-relaxed text-foreground"
+                 style="background:var(--aivocab-muted);">
+              Transformer 是一种基于「自注意力」的神经网络架构，用并行计算取代 RNN 顺序依赖，
+              让模型能同时看到整个句子，是 GPT / BERT 等大模型的基础。
+            </div>
+          </section>
+        </div>
+      </aside>
+    </main>
+    <script>lucide.createIcons();</script>
+</body>
+</html>

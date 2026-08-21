@@ -1,0 +1,104 @@
+{
+  "data": [
+    {
+      "id": "page-cards",
+      "title": "词卡主页",
+      "type": "page",
+      "version": 1,
+      "createdAt": 1721308800000,
+      "canvasData": {
+        "x": 509,
+        "y": 0,
+        "group": 0,
+        "layoutSnapshot": {
+          "version": 1,
+          "contentHeight": 900,
+          "viewportWidth": 375,
+          "sourceHash": "fnv1a-a7bf3b0e",
+          "measuredAt": 1786460549760
+        }
+      },
+      "devMetadata": {
+        "htmlSrc": "pages/cards.html",
+        "interactions": [
+          {
+            "domId": "open-concept-drawer",
+            "targetPageId": "page-concept-drawer",
+            "transitionLabel": "打开概念抽屉"
+          },
+          {
+            "domId": "flip-card",
+            "targetPageId": "page-cards",
+            "hideEdge": true,
+            "transitionLabel": "翻面动画"
+          },
+          {
+            "domId": "prev-card",
+            "targetPageId": "page-cards",
+            "hideEdge": true,
+            "transitionLabel": "上一张"
+          },
+          {
+            "domId": "next-card",
+            "targetPageId": "page-cards",
+            "hideEdge": true,
+            "transitionLabel": "下一张"
+          },
+          {
+            "domId": "export-backup",
+            "targetPageId": "page-cards",
+            "hideEdge": true,
+            "transitionLabel": "导出备份"
+          },
+          {
+            "domId": "import-backup",
+            "targetPageId": "page-cards",
+            "hideEdge": true,
+            "transitionLabel": "导入备份"
+          }
+        ]
+      }
+    },
+    {
+      "id": "page-concept-drawer",
+      "title": "概念详情",
+      "type": "page",
+      "version": 1,
+      "createdAt": 1721308800000,
+      "canvasData": {
+        "x": 200,
+        "y": 0,
+        "group": 0,
+        "layoutSnapshot": {
+          "version": 1,
+          "contentHeight": 900,
+          "viewportWidth": 375,
+          "sourceHash": "fnv1a-7e63661d",
+          "measuredAt": 1786460549760
+        }
+      },
+      "devMetadata": {
+        "htmlSrc": "pages/concept-drawer.html",
+        "interactions": [
+          {
+            "domId": "close-drawer",
+            "targetPageId": "page-cards",
+            "transitionLabel": "关闭抽屉返回"
+          },
+          {
+            "domId": "ai-explain",
+            "targetPageId": "page-concept-drawer",
+            "hideEdge": true,
+            "transitionLabel": "请求 AI 解释"
+          }
+        ]
+      }
+    }
+  ],
+  "config": {
+    "autoLayout": true,
+    "deviceType": "mobile",
+    "projectName": "AI 英语词卡",
+    "visualEditorEnabled": true
+  }
+}

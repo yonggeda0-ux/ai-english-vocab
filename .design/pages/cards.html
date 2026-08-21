@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI 英语词卡</title>
+    <style id="theme-vars">
+/* AI Vocab — color & type tokens
+ * Brand prefix: aivocab
+ * Single primary hue (amber gold) + neutral surfaces.
+ */
+:root {
+  --aivocab-background: #f5f5f7;
+  --aivocab-foreground: #1d1d1f;
+  --aivocab-card: rgba(255, 255, 255, 0.72);
+  --aivocab-card-foreground: #1d1d1f;
+  --aivocab-popover: rgba(255, 255, 255, 0.92);
+  --aivocab-popover-foreground: #1d1d1f;
+  --aivocab-primary: #d4a017;
+  --aivocab-primary-foreground: #ffffff;
+  --aivocab-muted: #f0f0f3;
+  --aivocab-muted-foreground: #86868b;
+  --aivocab-border: rgba(0, 0, 0, 0.08);
+  --aivocab-input: rgba(255, 255, 255, 0.72);
+  --aivocab-ring: #d4a017;
+
+  --aivocab-radius-sm: 8px;
+  --aivocab-radius-md: 14px;
+  --aivocab-radius-lg: 22px;
+
+  --aivocab-font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+    'Helvetica Neue', Arial, 'PingFang SC', 'Hiragino Sans GB',
+    'Microsoft YaHei', sans-serif;
+  --aivocab-font-mono: 'SF Mono', Menlo, Consolas, monospace;
+}
+
+:root[data-theme='dark'],
+:root.dark {
+  --aivocab-background: #1c1c1e;
+  --aivocab-foreground: #f5f5f7;
+  --aivocab-card: rgba(44, 44, 46, 0.72);
+  --aivocab-card-foreground: #f5f5f7;
+  --aivocab-popover: rgba(44, 44, 46, 0.92);
+  --aivocab-popover-foreground: #f5f5f7;
+  --aivocab-primary: #d4a017;
+  --aivocab-primary-foreground: #ffffff;
+  --aivocab-muted: #2a2a2d;
+  --aivocab-muted-foreground: #98989e;
+  --aivocab-border: rgba(255, 255, 255, 0.1);
+  --aivocab-input: rgba(44, 44, 46, 0.72);
+  --aivocab-ring: #d4a017;
+}
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.1/dist/index.global.js"></script>
+    <script src="https://unpkg.com/lucide@1.8.0/dist/umd/lucide.min.js"></script>
+    <style type="text/tailwindcss">
+  @theme inline {
+    --color-background: var(--aivocab-background);
+    --color-foreground: var(--aivocab-foreground);
+    --color-card: var(--aivocab-card);
+    --color-card-foreground: var(--aivocab-card-foreground);
+    --color-popover: var(--aivocab-popover);
+    --color-popover-foreground: var(--aivocab-popover-foreground);
+    --color-primary: var(--aivocab-primary);
+    --color-primary-foreground: var(--aivocab-primary-foreground);
+    --color-muted: var(--aivocab-muted);
+    --color-muted-foreground: var(--aivocab-muted-foreground);
+    --color-border: var(--aivocab-border);
+    --color-input: var(--aivocab-input);
+    --color-ring: var(--aivocab-ring);
+    --radius-sm: var(--aivocab-radius-sm);
+    --radius-md: var(--aivocab-radius-md);
+    --radius-lg: var(--aivocab-radius-lg);
+  }
+  @layer base {
+    body { background: var(--aivocab-background); color: var(--aivocab-foreground); }
+    td, th { @apply break-words; word-break: break-all; word-break: auto-phrase; }
+    th { @apply whitespace-nowrap; }
+  }
+    </style>
+    <style id="semantic-token-fallback">
+      .bg-background { background-color: var(--aivocab-background); }
+      .text-background { color: var(--aivocab-background); }
+      .border-background { border-color: var(--aivocab-background); }
+      .ring-background { --tw-ring-color: var(--aivocab-background); }
+      .bg-foreground { background-color: var(--aivocab-foreground); }
+      .text-foreground { color: var(--aivocab-foreground); }
+      .border-foreground { border-color: var(--aivocab-foreground); }
+      .ring-foreground { --tw-ring-color: var(--aivocab-foreground); }
+      .bg-card { background-color: var(--aivocab-card); }
+      .text-card { color: var(--aivocab-card); }
+      .border-card { border-color: var(--aivocab-card); }
+      .ring-card { --tw-ring-color: var(--aivocab-card); }
+      .bg-card-foreground { background-color: var(--aivocab-card-foreground); }
+      .text-card-foreground { color: var(--aivocab-card-foreground); }
+      .border-card-foreground { border-color: var(--aivocab-card-foreground); }
+      .ring-card-foreground { --tw-ring-color: var(--aivocab-card-foreground); }
+      .bg-popover { background-color: var(--aivocab-popover); }
+      .text-popover { color: var(--aivocab-popover); }
+      .border-popover { border-color: var(--aivocab-popover); }
+      .ring-popover { --tw-ring-color: var(--aivocab-popover); }
+      .bg-popover-foreground { background-color: var(--aivocab-popover-foreground); }
+      .text-popover-foreground { color: var(--aivocab-popover-foreground); }
+      .border-popover-foreground { border-color: var(--aivocab-popover-foreground); }
+      .ring-popover-foreground { --tw-ring-color: var(--aivocab-popover-foreground); }
+      .bg-primary { background-color: var(--aivocab-primary); }
+      .text-primary { color: var(--aivocab-primary); }
+      .border-primary { border-color: var(--aivocab-primary); }
+      .ring-primary { --tw-ring-color: var(--aivocab-primary); }
+      .bg-primary-foreground { background-color: var(--aivocab-primary-foreground); }
+      .text-primary-foreground { color: var(--aivocab-primary-foreground); }
+      .border-primary-foreground { border-color: var(--aivocab-primary-foreground); }
+      .ring-primary-foreground { --tw-ring-color: var(--aivocab-primary-foreground); }
+      .bg-muted { background-color: var(--aivocab-muted); }
+      .text-muted { color: var(--aivocab-muted); }
+      .border-muted { border-color: var(--aivocab-muted); }
+      .ring-muted { --tw-ring-color: var(--aivocab-muted); }
+      .bg-muted-foreground { background-color: var(--aivocab-muted-foreground); }
+      .text-muted-foreground { color: var(--aivocab-muted-foreground); }
+      .border-muted-foreground { border-color: var(--aivocab-muted-foreground); }
+      .ring-muted-foreground { --tw-ring-color: var(--aivocab-muted-foreground); }
+      .bg-border { background-color: var(--aivocab-border); }
+      .text-border { color: var(--aivocab-border); }
+      .border-border { border-color: var(--aivocab-border); }
+      .ring-border { --tw-ring-color: var(--aivocab-border); }
+      .bg-input { background-color: var(--aivocab-input); }
+      .text-input { color: var(--aivocab-input); }
+      .border-input { border-color: var(--aivocab-input); }
+      .ring-input { --tw-ring-color: var(--aivocab-input); }
+      .bg-ring { background-color: var(--aivocab-ring); }
+      .text-ring { color: var(--aivocab-ring); }
+      .border-ring { border-color: var(--aivocab-ring); }
+      .ring-ring { --tw-ring-color: var(--aivocab-ring); }
+    </style>
+    <style>
+      .no-scrollbar::-webkit-scrollbar { display: none; }
+      .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+      [data-icon] {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        -webkit-mask-size: contain;
+        mask-size: contain;
+        -webkit-mask-repeat: no-repeat;
+        mask-repeat: no-repeat;
+        -webkit-mask-position: center;
+        mask-position: center;
+        background-color: currentColor;
+      }
+    </style>
+</head>
+<body class="min-h-screen font-sans antialiased">
+    <main class="relative mx-auto flex min-h-screen w-full max-w-md flex-col items-stretch overflow-x-hidden pb-32"
+          style="background:linear-gradient(135deg,#fef9e7 0%,#f5f5f7 30%,#e8f4fd 70%,#f0f7ff 100%);">
+      <!-- Decorative blobs -->
+      <div aria-hidden="true" class="pointer-events-none absolute -right-10 -top-20 z-0 h-[500px] w-[500px] rounded-full"
+           style="background:radial-gradient(circle,rgba(212,160,23,0.15) 0%,transparent 70%);"></div>
+      <div aria-hidden="true" class="pointer-events-none absolute -bottom-10 -left-10 z-0 h-[400px] w-[400px] rounded-full"
+           style="background:radial-gradient(circle,rgba(100,180,255,0.12) 0%,transparent 70%);"></div>
+
+      <!-- Header -->
+      <header class="relative z-10 px-5 pb-2 pt-5 text-center">
+        <h1 class="text-[22px] font-bold tracking-wide text-primary">AI 英语词卡</h1>
+        <p class="mt-1 text-[13px] text-muted-foreground">FSRS 间隔重复 · 行业概念精准记忆</p>
+      </header>
+
+      <!-- Stats bar -->
+      <div class="relative z-10 flex items-center justify-between px-6 py-2 text-[13px] text-muted-foreground">
+        <span>分类: <span id="categoryLabel" class="text-foreground">全部</span></span>
+        <span class="font-semibold text-foreground"><span id="currentIndex">42</span> / <span id="totalCount">238</span></span>
+      </div>
+
+      <!-- Controls -->
+      <div class="relative z-10 flex flex-wrap items-center justify-center gap-2 px-4 pb-3">
+        <button class="rounded-full border border-border bg-card px-3 py-1 text-[12px] text-muted-foreground backdrop-blur">🔀 随机</button>
+        <button class="rounded-full border border-border bg-card px-3 py-1 text-[12px] text-muted-foreground backdrop-blur">✓ 标记</button>
+        <button class="rounded-full border border-border bg-card px-3 py-1 text-[12px] text-muted-foreground backdrop-blur">📂 筛选</button>
+        <button class="rounded-full border border-border bg-card px-3 py-1 text-[12px] text-muted-foreground backdrop-blur">🌙 深色</button>
+        <button class="rounded-full border border-border bg-card px-3 py-1 text-[12px] text-muted-foreground backdrop-blur">➕ 添加</button>
+        <button class="rounded-full border border-border bg-card px-3 py-1 text-[12px] text-muted-foreground backdrop-blur">🧪 测验</button>
+        <button data-dom-id="export-backup"
+                class="rounded-full border border-border bg-card px-3 py-1 text-[12px] text-muted-foreground backdrop-blur">💾 导出</button>
+        <button data-dom-id="import-backup"
+                class="rounded-full border border-border bg-card px-3 py-1 text-[12px] text-muted-foreground backdrop-blur">📥 导入</button>
+      </div>
+
+      <!-- Card -->
+      <section class="relative z-10 flex flex-1 items-center justify-center px-5 py-3"
+               style="perspective:1000px;">
+        <article data-dom-id="flip-card"
+                 class="relative flex h-[360px] w-full cursor-pointer flex-col items-center justify-center rounded-3xl border border-border p-8 backdrop-blur-xl"
+                 style="background:var(--aivocab-card);box-shadow:0 8px 32px rgba(0,0,0,0.08),0 2px 8px rgba(0,0,0,0.04);">
+          <!-- Category tag -->
+          <span class="absolute left-5 top-4 rounded-xl border border-border bg-card px-3 py-1 text-[11px] text-muted-foreground backdrop-blur">
+            core-ml-terms
+          </span>
+          <!-- Star -->
+          <button class="absolute right-5 top-4 text-lg leading-none" aria-label="收藏">⭐</button>
+
+          <!-- Word + concept -->
+          <div class="text-center text-[28px] font-bold leading-tight text-foreground">Transformer</div>
+          <button data-dom-id="open-concept-drawer"
+                  class="mt-3 inline-flex max-w-[88%] items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-[12px] font-medium text-primary transition hover:opacity-80">
+            <span aria-hidden="true">📄</span>
+            <span class="truncate">Vaswani et al., 2017 — Transformer · 2 篇</span>
+          </button>
+
+          <!-- Pronunciation -->
+          <div class="mt-4 flex items-center justify-center">
+            <span class="inline-flex cursor-pointer items-center gap-1 rounded-xl px-2 py-1 text-[15px] italic text-muted-foreground transition hover:bg-card">
+              /trænsˈfɔːrmər/
+              <span class="text-base not-italic opacity-50">🔊</span>
+            </span>
+          </div>
+
+          <!-- Chinese -->
+          <div class="mt-4 text-center text-[24px] font-medium leading-snug text-primary">Transformer 架构</div>
+
+          <!-- Example -->
+          <p class="mt-4 max-w-[320px] px-2 text-center text-[14px] italic leading-relaxed text-muted-foreground">
+            "The Transformer architecture revolutionized NLP since 2017."
+          </p>
+
+          <!-- Hint -->
+          <span class="absolute bottom-4 text-[11px] text-muted-foreground opacity-60">👆 点击翻面</span>
+        </article>
+      </section>
+
+      <!-- Progress dots -->
+      <div class="relative z-10 mx-auto flex max-w-md items-center gap-1 px-5 py-2">
+        <div class="relative flex-1 overflow-hidden">
+          <div class="absolute left-0 right-0 top-1/2 h-0.5 -translate-y-1/2 bg-border"></div>
+          <div class="absolute left-0 top-1/2 h-0.5 w-[42%] -translate-y-1/2 rounded-sm" style="background:#34c759;"></div>
+          <div class="relative flex gap-1">
+            <!-- 12 sample dots; 5 known, current highlighted, rest muted -->
+            <span class="h-1 w-1 shrink-0 rounded-full" style="background:#34c759;"></span>
+            <span class="h-1 w-1 shrink-0 rounded-full" style="background:#34c759;"></span>
+            <span class="h-1 w-1 shrink-0 rounded-full" style="background:#34c759;"></span>
+            <span class="h-1 w-1 shrink-0 rounded-full" style="background:#34c759;"></span>
+            <span class="h-1 w-1 shrink-0 rounded-full" style="background:#34c759;"></span>
+            <span class="h-2.5 w-2.5 shrink-0 rounded-full bg-primary shadow-[0_0_0_3px_rgba(212,160,23,0.25)]"></span>
+            <span class="h-1 w-1 shrink-0 rounded-full bg-border"></span>
+            <span class="h-1 w-1 shrink-0 rounded-full bg-border"></span>
+            <span class="h-1 w-1 shrink-0 rounded-full bg-border"></span>
+            <span class="h-1 w-1 shrink-0 rounded-full bg-border"></span>
+            <span class="h-1 w-1 shrink-0 rounded-full bg-border"></span>
+            <span class="h-1 w-1 shrink-0 rounded-full bg-border"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Nav buttons -->
+      <nav class="relative z-10 flex items-center gap-3 px-5 pb-6 pt-2">
+        <button data-dom-id="prev-card"
+                class="flex flex-1 items-center justify-center gap-1.5 rounded-2xl border border-border bg-card px-4 py-3 text-[16px] font-semibold text-foreground backdrop-blur-xl transition active:scale-95">
+          <i data-lucide="chevron-left" class="h-4 w-4"></i> 上一张
+        </button>
+        <button data-dom-id="next-card"
+                class="flex flex-[1.4] items-center justify-center gap-1.5 rounded-2xl px-4 py-3 text-[16px] font-semibold text-primary-foreground shadow-[0_4px_15px_rgba(212,160,23,0.3)] transition active:scale-95"
+                style="background:linear-gradient(135deg,#d4a017,#c49010);">
+          下一张 <i data-lucide="chevron-right" class="h-4 w-4"></i>
+        </button>
+      </nav>
+
+      <!-- Swipe hint -->
+      <p class="relative z-10 pb-2 text-center text-[11px] text-muted-foreground opacity-50">← 滑动切换 · 长按收藏 · 双击标记掌握 →</p>
+    </main>
+    <script>lucide.createIcons();</script>
+</body>
+</html>
