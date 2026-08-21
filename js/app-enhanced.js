@@ -515,30 +515,27 @@
   }
 
   // ============================================================
-  // 8. Card Flip Interception (review mode)
+  // 8. Card Expand/Collapse Interception
   // ============================================================
+  // Replaces the old "flip" wrapper. The card no longer flips — it toggles
+  // the bottom expansion panel. We still wrap a global function so the
+  // streak-recording hook in patchToggleExpand fires reliably.
 
   function setupCardListener() {
-    // Intercept flipCard globally — more reliable than click event listener
-    // which may not fire in all environments (file://, automated testing, etc.)
-    if (typeof window._flipCardOriginal !== 'undefined') return; // already wrapped
+    if (typeof window._toggleExpandOriginal !== 'undefined') return; // already wrapped
 
-    var _origFlip = window.flipCard;
-    window._flipCardOriginal = _origFlip;
-    window.flipCard = function () {
-      if (_origFlip) _origFlip();
+    var _orig = (typeof window.toggleAllExpand === 'function')
+      ? window.toggleAllExpand
+      : (typeof window.flipCard === 'function' ? window.flipCard : null);
+    window._toggleExpandOriginal = _orig;
 
-      if (!_reviewActive) return;
-
-      // After flip, show/hide rating buttons
-      setTimeout(function () {
-        if (isFlipped) {
-          showRatingButtons();
-        } else {
-          hideRatingButtons();
-        }
-      }, 10);
-    };
+    if (typeof window.toggleAllExpand === 'function') {
+      window.toggleAllExpand = function () {
+        if (_orig) _orig.apply(this, arguments);
+        // Review mode: rating bar is now permanent at the bottom of the page.
+        // Nothing extra to do here — just keep the wrap so the streak hook fires.
+      };
+    }
   }
 
   // ============================================================
