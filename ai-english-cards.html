@@ -12,6 +12,41 @@
 <script>
 window.__TTS_BASE__ = (location.hostname === 'localhost' || location.hostname === '127.0.0.1') ? '' : 'https://ai-english-vocab-tts.onrender.com';
 </script>
+<!-- Diagnostic banner (pure ES5): shows kernel info + JS errors. Remove once Mi-browser issue is resolved. Toggle: set __DIAG__=0 to hide. -->
+<script>
+window.__DIAG__ = 1;
+(function () {
+  if (!window.__DIAG__) return;
+  var box = document.createElement('div');
+  box.id = '__diag__';
+  box.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:99999;background:#1a1a2e;color:#0f0;font:11px/1.5 monospace;padding:6px 8px;max-height:45%;overflow:auto;border-bottom:2px solid red;white-space:pre-wrap;word-break:break-all;';
+  var lines = [];
+  function log(s) {
+    lines.push(s);
+    if (document.getElementById('__diag__')) box.textContent = lines.join('\n');
+    else document.documentElement.appendChild(box);
+  }
+  var ua = navigator.userAgent;
+  var m = ua.match(/Chrome\/(\d+[\.\d]*)/);
+  log('内核: ' + (m ? 'Chromium ' + m[1] : '无 Chromium 标识'));
+  log('UA: ' + ua.slice(0, 140));
+  log('speechSynthesis: ' + ('speechSynthesis' in window ? '支持' : '不支持'));
+  log('Audio: ' + (typeof Audio));
+  log('fetch: ' + (typeof window.fetch));
+  log('localStorage: ' + (function () { try { localStorage.setItem('__t', '1'); localStorage.removeItem('__t'); return '可用'; } catch (e) { return '被禁用:' + e.message; } })());
+  log('touch事件: ' + ('ontouchstart' in window ? '支持' : '不支持'));
+  log('SW: ' + ('serviceWorker' in navigator ? '支持' : '不支持'));
+  log('TTS_BASE: ' + (window.__TTS_BASE__ === undefined ? '(未设置)' : (window.__TTS_BASE__ || '(空=同域)')));
+  log('──── 实时错误 ────');
+  window.addEventListener('error', function (e) {
+    log('ERR[' + (e.lineno || '?') + ']: ' + (e.message || e.type) + (e.filename ? ' @' + String(e.filename).split('/').pop() : ''));
+  }, true);
+  window.addEventListener('unhandledrejection', function (e) {
+    log('PROMISE拒绝: ' + ((e.reason && e.reason.message) || e.reason));
+  });
+  document.documentElement.appendChild(box);
+})();
+</script>
 <style>
   :root {
     --bg: #f5f5f7;
