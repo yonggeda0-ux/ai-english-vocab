@@ -29,7 +29,9 @@
   "homepage": "https://github.com/yonggeda0-ux/ai-english-vocab#readme",
   "dependencies": {
     "@andresaya/edge-tts": "^1.8.0",
-    "express": "^4.21.2",
+    "express": "^4.21.2"
+  },
+  "devDependencies": {
     "playwright": "^1.61.1"
   }
 }
