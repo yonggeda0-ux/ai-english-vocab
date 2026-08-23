@@ -1701,8 +1701,8 @@ let displayList = getDisplayList();
 
 function render() {
   if (displayList.length === 0) return;
-  // Stop any ongoing speech when card changes
-  window.speechSynthesis.cancel();
+  // Stop any ongoing speech when card changes (guard: some kernels lack Web Speech API)
+  if (window.speechSynthesis) window.speechSynthesis.cancel();
   if (speakingEl) { speakingEl.classList.remove('speaking'); speakingEl = null; }
   const term = displayList[currentIndex];
   document.getElementById('enText').textContent = term.en;
@@ -2424,7 +2424,9 @@ function _speakEdge(text) {
 window.TTS = {
   speak: function (text, forceEngine) {
     const cfg = _ttsCfg() || {};
-    const engine = forceEngine || cfg.engine || 'web';
+    let engine = forceEngine || cfg.engine || 'web';
+    // Auto-upgrade: kernel lacks Web Speech API (e.g. Mi browser) -> use Edge TTS server
+    if (engine === 'web' && !('speechSynthesis' in window)) engine = 'edge';
     if (engine === 'edge') return _speakEdge(text);
     return _speakWeb(text);
   },
@@ -2444,7 +2446,8 @@ function speakWord(event) {
   _setSpeaking(true);
 
   const cfg = _ttsCfg() || {};
-  const engine = cfg.engine || 'web';
+  let engine = cfg.engine || 'web';
+  if (engine === 'web' && !('speechSynthesis' in window)) engine = 'edge';
   if (engine === 'edge') {
     _speakEdge(term.en);
   } else {
