@@ -1648,6 +1648,7 @@ try {
   customVocab = JSON.parse(localStorage.getItem('customVocab')) || [];
   starredSet = new Set(JSON.parse(localStorage.getItem('starredWords')) || []);
   quizQueue = JSON.parse(localStorage.getItem('quizQueue')) || [];
+  knownSet = new Set(JSON.parse(localStorage.getItem('knownSet')) || []);
 } catch(e) { customVocab = []; }
 
 function saveCustomVocab() {
@@ -1658,6 +1659,31 @@ function saveStarred() {
 }
 function saveQuizQueue() {
   localStorage.setItem('quizQueue', JSON.stringify(quizQueue));
+}
+function saveKnownSet() {
+  try { localStorage.setItem('knownSet', JSON.stringify([...knownSet])); } catch (e) {}
+}
+
+// Last reading position (filter + card index), so reopening the app
+// continues where the user left off instead of restarting from card 1.
+// Skipped while quiz mode is active so quiz positions don't clobber it.
+function saveProgress() {
+  if (quizMode) return;
+  try {
+    localStorage.setItem('aivocab.progress', JSON.stringify({ filter: currentFilter, index: currentIndex }));
+  } catch (e) {}
+}
+function loadProgress() {
+  try {
+    var p = JSON.parse(localStorage.getItem('aivocab.progress'));
+    if (p && typeof p.filter === 'string' && getFilters().indexOf(p.filter) !== -1) {
+      currentFilter = p.filter;
+    }
+    if (p && typeof p.index === 'number' && p.index >= 0) {
+      displayList = getDisplayList();
+      if (p.index < displayList.length) currentIndex = p.index;
+    }
+  } catch (e) {}
 }
 
 // Canonical vocab loaded from vocab-data.js (window.__VOCAB__).
@@ -1701,6 +1727,7 @@ let displayList = getDisplayList();
 
 function render() {
   if (displayList.length === 0) return;
+  saveProgress();
   // Stop any ongoing speech when card changes (guard: some kernels lack Web Speech API)
   if (window.speechSynthesis) window.speechSynthesis.cancel();
   if (speakingEl) { speakingEl.classList.remove('speaking'); speakingEl = null; }
@@ -2123,6 +2150,7 @@ function quizAnswer(correct) {
   updateStats(correct);
   if (correct) {
     knownSet.add(term.en);
+    saveKnownSet();
     quizQueue = quizQueue.filter(w => w !== term.en);
   } else {
     // Move to end of queue
@@ -2490,6 +2518,7 @@ function toggleKnown() {
   } else {
     knownSet.add(term.en);
   }
+  saveKnownSet();
   document.getElementById('knownBtn').classList.toggle('active');
   render();
 }
@@ -2809,6 +2838,7 @@ window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () 
 
 // Init
 setTheme(getTheme());
+loadProgress();
 updateStatsDisplay();
 render();
 // Replace <i data-lucide="..."> placeholders with actual SVG icons.
