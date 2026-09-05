@@ -1666,9 +1666,11 @@ function saveKnownSet() {
 
 // Last reading position (filter + card index), so reopening the app
 // continues where the user left off instead of restarting from card 1.
-// Skipped while quiz mode is active so quiz positions don't clobber it.
+// Skipped while quiz or review mode is active so their positions
+// don't clobber the normal browsing position.
 function saveProgress() {
   if (quizMode) return;
+  if (window.Enhanced && Enhanced.isReviewActive()) return;
   try {
     localStorage.setItem('aivocab.progress', JSON.stringify({ filter: currentFilter, index: currentIndex }));
   } catch (e) {}
@@ -1794,6 +1796,7 @@ function render() {
       const dot = document.createElement('span');
       dot.className = 'dot';
       dot.addEventListener('click', function () {
+        if (window.Enhanced && Enhanced.isReviewActive()) return;
         currentIndex = i;
         render();
       });
@@ -2146,8 +2149,8 @@ function quizAnswer(correct) {
   quizAnswered = true;
   document.getElementById('quizAnswers').classList.remove('show');
   const term = displayList[currentIndex];
-  // Update stats
-  updateStats(correct);
+  // FSRS: 答对 = 良好(3)，答错 = 忘记(1) — feeds the review schedule + journal.
+  if (window.Enhanced) Enhanced.rate(term.en, correct ? 3 : 1);
   if (correct) {
     knownSet.add(term.en);
     saveKnownSet();
@@ -2160,7 +2163,11 @@ function quizAnswer(correct) {
   saveQuizQueue();
   // Move to next card or end quiz
   if (quizQueue.length === 0) {
-    alert('🎉 太棒了！复习队列已清空！');
+    if (window.Settings && Settings.toast) {
+      Settings.toast('🎉 太棒了！复习队列已清空！', 'success');
+    } else {
+      alert('🎉 太棒了！复习队列已清空！');
+    }
     toggleQuiz();
     return;
   }
@@ -2185,35 +2192,11 @@ function toggleStar(event) {
 }
 
 // ---- Stats ----
-function loadStats() {
-  try {
-    return JSON.parse(localStorage.getItem('studyStats')) || { date: '', today: 0, mastered: 0, streak: 0 };
-  } catch(e) { return { date: '', today: 0, mastered: 0, streak: 0 }; }
-}
-function saveStats(s) {
-  localStorage.setItem('studyStats', JSON.stringify(s));
-}
-function updateStats(correct) {
-  const today = new Date().toISOString().slice(0, 10);
-  const s = loadStats();
-  if (s.date !== today) {
-    s.streak = (s.date && dateDiff(s.date, today) === 1) ? s.streak + 1 : 1;
-    s.date = today;
-    s.today = 0;
-  }
-  s.today++;
-  if (correct) s.mastered++;
-  saveStats(s);
-}
-function dateDiff(d1, d2) {
-  return Math.round((new Date(d2) - new Date(d1)) / 86400000);
-}
+// Header stats (连打/今日/掌握) are owned by Enhanced.refreshStats() and
+// derived from the review_log journal + knownSet. No second stats store.
 function updateStatsDisplay() {
-  const s = loadStats();
-  const today = new Date().toISOString().slice(0, 10);
-  if (s.date !== today) { s.today = 0; if (s.date && dateDiff(s.date, today) > 1) s.streak = 0; }
-  document.getElementById('statStreak').textContent = s.streak;
-  document.getElementById('statToday').textContent = s.today;
+  if (window.Enhanced) { Enhanced.refreshStats(); return; }
+  // Fallback before app-enhanced.js loads (should not normally happen).
   document.getElementById('statMastered').textContent = knownSet.size;
 }
 
@@ -2371,6 +2354,15 @@ function deleteWord(event) {
 // speakWord() picks the engine based on aivocab.tts.engine and delegates.
 let speakingEl = null;
 let currentEdgeAudio = null;
+let currentEdgeAudioUrl = null;
+// Edge TTS audio cache (Cache Storage), keyed by the full request URL
+// (text + voice + rate + pitch). Synthesized audio for a key is
+// deterministic, so entries never go stale — after a word has played once
+// it plays back instantly and offline, no Render round-trip.
+const TTS_CACHE_NAME = 'aivocab-tts-v1';
+function _ttsCacheAvailable() {
+  try { return !!window.caches; } catch (_) { return false; }
+}
 function _setSpeaking(on) {
   const ipaEl = document.getElementById('pronIpa');
   if (!ipaEl) return;
@@ -2389,6 +2381,10 @@ function _stopAllSpeech() {
     try { currentEdgeAudio.pause(); } catch (_) {}
     try { currentEdgeAudio.currentTime = 0; } catch (_) {}
     currentEdgeAudio = null;
+  }
+  if (currentEdgeAudioUrl) {
+    try { URL.revokeObjectURL(currentEdgeAudioUrl); } catch (_) {}
+    currentEdgeAudioUrl = null;
   }
 }
 function _ttsCfg() {
@@ -2419,6 +2415,37 @@ function _speakWeb(text) {
   window.speechSynthesis.speak(u);
   return true;
 }
+function _playEdgeBlob(text, blob) {
+  const objUrl = URL.createObjectURL(blob);
+  currentEdgeAudioUrl = objUrl;
+  const audio = new Audio(objUrl);
+  currentEdgeAudio = audio;
+  const cleanup = function () {
+    if (currentEdgeAudio === audio) currentEdgeAudio = null;
+    if (currentEdgeAudioUrl === objUrl) currentEdgeAudioUrl = null;
+    URL.revokeObjectURL(objUrl);
+  };
+  audio.onerror = function () {
+    cleanup();
+    _setSpeaking(false);
+    if (window.Settings && Settings.toast) {
+      Settings.toast('Edge TTS 播放失败, 已降级到浏览器内置', 'error');
+    }
+    _speakWeb(text);
+  };
+  audio.onended = function () { _setSpeaking(false); cleanup(); };
+  // Catch autoplay / decode / network errors thrown by play() itself.
+  return audio.play().catch(function (err) {
+    cleanup();
+    _setSpeaking(false);
+    var msg = (err && err.name) || (err && err.message) || 'unknown';
+    if (window.Settings && Settings.toast) {
+      Settings.toast('Edge TTS 播放失败 (' + msg + '), 已降级到浏览器内置', 'error');
+    }
+    _speakWeb(text);
+  });
+}
+
 function _speakEdge(text) {
   const cfg = _ttsCfg() || {};
   const params = new URLSearchParams({
@@ -2428,31 +2455,47 @@ function _speakEdge(text) {
     pitch: cfg.edgePitch || '+0Hz',
   });
   const url = (window.__TTS_BASE__ || '') + '/api/tts?' + params.toString();
-  const audio = new Audio(url);
-  currentEdgeAudio = audio;
-  // We surface load errors with explicit messages instead of letting the
-  // browser silently fail. Common causes: 429 from Microsoft (rate limit),
-  // 5xx from our proxy, network down, or audio format unsupported.
-  audio.onerror = function () {
+
+  const fallbackToWeb = function (detail) {
     _setSpeaking(false);
-    if (currentEdgeAudio === audio) currentEdgeAudio = null;
     if (window.Settings && Settings.toast) {
-      Settings.toast('Edge TTS 加载失败, 已自动降级到浏览器内置', 'error');
+      Settings.toast('Edge TTS 加载失败(' + detail + '), 已自动降级到浏览器内置', 'error');
     }
-    // Fallback to Web Speech so the user always hears something.
     _speakWeb(text);
   };
-  audio.onended = function () { _setSpeaking(false); if (currentEdgeAudio === audio) currentEdgeAudio = null; };
-  // Catch autoplay / decode / network errors thrown by play() itself.
-  return audio.play().catch(function (err) {
-    if (currentEdgeAudio === audio) currentEdgeAudio = null;
-    _setSpeaking(false);
-    // Common: NotAllowedError (autoplay), NotSupportedError (codec), AbortError.
-    var msg = (err && err.name) || (err && err.message) || 'unknown';
-    if (window.Settings && Settings.toast) {
-      Settings.toast('Edge TTS 播放失败 (' + msg + '), 已降级到浏览器内置', 'error');
-    }
-    _speakWeb(text);
+
+  // Cache miss or Cache Storage unavailable: fetch through the proxy,
+  // play, then store for next time.
+  const fetchAndPlay = function () {
+    return fetch(url).then(function (resp) {
+      if (!resp.ok) throw new Error('HTTP ' + resp.status);
+      const forCache = resp.clone();
+      return resp.blob().then(function (blob) {
+        try {
+          if (window.caches) {
+            caches.open(TTS_CACHE_NAME).then(function (c) { c.put(url, forCache); });
+          }
+        } catch (_) {}
+        return _playEdgeBlob(text, blob);
+      });
+    });
+  };
+
+  let p;
+  if (_ttsCacheAvailable()) {
+    p = caches.open(TTS_CACHE_NAME).then(function (cache) {
+      return cache.match(url).then(function (hit) {
+        if (hit) return hit.blob().then(function (blob) { return _playEdgeBlob(text, blob); });
+        return fetchAndPlay();
+      });
+    });
+  } else {
+    p = fetchAndPlay();
+  }
+  p.catch(function (err) {
+    // Common: 429 from Microsoft (rate limit), 5xx from the proxy,
+    // network down, Render cold-start timeout.
+    fallbackToWeb((err && err.message) || '未知错误');
   });
 }
 window.TTS = {
@@ -2490,6 +2533,8 @@ function speakWord(event) {
 }
 
 function nextCard() {
+  // In review mode progression is driven by the rating bar, not navigation.
+  if (window.Enhanced && Enhanced.isReviewActive()) return;
   if (currentIndex < displayList.length - 1) {
     currentIndex++;
     render();
@@ -2497,6 +2542,7 @@ function nextCard() {
 }
 
 function prevCard() {
+  if (window.Enhanced && Enhanced.isReviewActive()) return;
   if (currentIndex > 0) {
     currentIndex--;
     render();
@@ -2515,8 +2561,12 @@ function toggleKnown() {
   const term = displayList[currentIndex];
   if (knownSet.has(term.en)) {
     knownSet.delete(term.en);
+    // Un-marking: forget the word's schedule so it re-enters the review pool.
+    if (window.Enhanced) Enhanced.reset(term.en);
   } else {
     knownSet.add(term.en);
+    // Marking as known = confident recall (FSRS "Easy"), leaves the review pool.
+    if (window.Enhanced) Enhanced.rate(term.en, 4);
   }
   saveKnownSet();
   document.getElementById('knownBtn').classList.toggle('active');
@@ -2845,6 +2895,8 @@ render();
 if (window.lucide && typeof window.lucide.createIcons === 'function') {
   window.lucide.createIcons();
 }
+// FSRS review mode + unified stats (js/app-enhanced.js).
+if (window.Enhanced) Enhanced.init();
 
 // Inline onclick="prevCard()"/"nextCard()" on the buttons already handles clicks.
 // A previous "Android fallback" addEventListener was duplicating the click,
@@ -3495,7 +3547,6 @@ window.__upgradeWired = true;
     if (!grid) return;
     var mastered = 0;
     try { mastered = (JSON.parse(localStorage.getItem("knownSet")) || []).length; } catch (_) {}
-    try { var arr = JSON.parse(localStorage.getItem("knownWords")) || []; mastered = Math.max(mastered, arr.length); } catch (_) {}
     grid.innerHTML = "";
     var cells = [
       { num: s.current, lbl: "当前连打" },
@@ -3532,39 +3583,11 @@ window.__upgradeWired = true;
     window.render.__upgradePatched = true;
     return true;
   }
-  function patchToggleExpand() {
-    // Streak: every expansion counts as a "review" (user looked beyond the basic card).
-    if (typeof window.toggleAllExpand !== "function") return false;
-    if (window.toggleAllExpand.__upgradePatched) return true;
-    var orig = window.toggleAllExpand;
-    window.toggleAllExpand = function () {
-      var card = document.getElementById("card");
-      var willExpand = card ? !card.classList.contains("expanded") : false;
-      orig.apply(this, arguments);
-      try {
-        if (willExpand && typeof Streak !== "undefined" && Streak.recordReview) {
-          Streak.recordReview();
-          var stats = Streak.getStats();
-          var el = document.getElementById("statStreak");
-          if (el) el.textContent = stats.current;
-          var t = document.getElementById("statToday");
-          if (t) t.textContent = stats.todayCount;
-        }
-      } catch (e) { console.warn("[upgrade] toggle-expand hook failed:", e); }
-    };
-    window.toggleAllExpand.__upgradePatched = true;
-    return true;
-  }
+  // Streak note: card expansions no longer count as reviews. Streak stats
+  // come solely from the review_log journal (written by FSRS ratings).
   // Backwards-compat alias for older code paths that still reference flipCard.
   if (typeof window.flipCard === "undefined" && typeof window.toggleAllExpand === "function") {
     window.flipCard = function () { window.toggleAllExpand(); };
-  }
-  function updateHeaderStreak() {
-    var s = Streak.getStats();
-    var el = document.getElementById("statStreak");
-    if (el) el.textContent = s.current;
-    var t = document.getElementById("statToday");
-    if (t) t.textContent = s.todayCount;
   }
 
   function init() {
@@ -3578,8 +3601,6 @@ window.__upgradeWired = true;
     bindMining();
     bindConceptDrawer();
     if (!patchRender()) setTimeout(patchRender, 50);
-    if (!patchToggleExpand()) setTimeout(patchToggleExpand, 50);
-    updateHeaderStreak();
     try {
       var term = (typeof displayList !== "undefined" && displayList[currentIndex]) ? displayList[currentIndex] : null;
       renderCnGeneral(term);
