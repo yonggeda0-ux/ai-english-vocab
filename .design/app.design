@@ -7,7 +7,7 @@
       "version": 1,
       "createdAt": 1721308800000,
       "canvasData": {
-        "x": 509,
+        "x": 229,
         "y": 0,
         "group": 0,
         "layoutSnapshot": {
@@ -66,7 +66,7 @@
       "version": 1,
       "createdAt": 1721308800000,
       "canvasData": {
-        "x": 200,
+        "x": 60,
         "y": 0,
         "group": 0,
         "layoutSnapshot": {
@@ -99,6 +99,6 @@
     "autoLayout": true,
     "deviceType": "mobile",
     "projectName": "AI 英语词卡",
-    "visualEditorEnabled": true
+    "visualEditorEnabled": false
   }
 }
